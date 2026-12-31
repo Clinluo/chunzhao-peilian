@@ -1,0 +1,46 @@
+:root {
+  --pl-bg: #f5f7fb;
+  --pl-surface: #ffffff;
+  --pl-border: #e4e8f0;
+  --pl-text: #1b2430;
+  --pl-text-secondary: #5a6676;
+  --pl-primary: #1f6feb;
+  --pl-primary-soft: #e8f0ff;
+  --pl-danger: #d64545;
+  --pl-success: #1f8a5b;
+
+  --pl-radius-sm: 8px;
+  --pl-radius-lg: 14px;
+  --pl-gap: 12px;
+
+  --pl-font-sans: 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--pl-font-sans);
+  color: var(--pl-text);
+  background: var(--pl-bg);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+/* 移动端触控与安全区基础规则（组件内再细化） */
+button,
+a,
+input,
+textarea {
+  font: inherit;
+}
