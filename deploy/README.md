@@ -11,5 +11,5 @@
 
 ```bash
 cp .env.example .env
-docker compose -f deploy/docker-compose.yml up -d mysql redis
+docker compose --env-file .env -f deploy/docker-compose.yml up -d mysql redis
 ```

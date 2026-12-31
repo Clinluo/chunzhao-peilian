@@ -17,6 +17,6 @@ printf "docker: "; docker --version || true
 echo "==> 提示"
 echo "1) 本项目要求 JDK 17。若默认 java 为 25，请设置: export JAVA_HOME=/d/app/jdk17  (Git Bash) 或在系统环境变量中切换"
 echo "2) 复制环境变量样例: cp .env.example .env"
-echo "3) 启动依赖: docker compose -f deploy/docker-compose.yml up -d mysql redis"
+echo "3) 启动依赖: docker compose --env-file .env -f deploy/docker-compose.yml up -d mysql redis"
 echo "4) 构建后端: JAVA_HOME=/d/app/jdk17 mvn -f backend/pom.xml -DskipTests package"
 echo "完成。"

@@ -68,7 +68,7 @@ bash scripts/setup-dev.sh
 
 # 2. 启动本地依赖（MySQL 8 + Redis 7）
 cp .env.example .env
-docker compose -f deploy/docker-compose.yml up -d mysql redis
+docker compose --env-file .env -f deploy/docker-compose.yml up -d mysql redis
 
 # 3. 编译后端（注意 JDK 17）
 JAVA_HOME=D:/app/jdk17 mvn -f backend/pom.xml -DskipTests package

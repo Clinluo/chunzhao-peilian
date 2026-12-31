@@ -31,6 +31,8 @@ pnpm-debug.log*
 .env
 .env.*
 !.env.example
+.secrets/
+secrets/
 application-local.yml
 application-prod.yml
 *.pem
