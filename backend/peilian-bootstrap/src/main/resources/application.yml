@@ -11,6 +11,10 @@ spring:
     name: peilian
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:local}
+  autoconfigure:
+    # 全程 JWT 无状态鉴权，不使用表单/内存用户：排除默认 UserDetailsService，避免生成无用的随机密码告警
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   lifecycle:
     timeout-per-shutdown-phase: 20s
   mvc:
@@ -37,6 +41,16 @@ mybatis-plus:
       id-type: auto
       # 不配置全局逻辑删除：仅部分表有 deleted_at(DATETIME NULL)，
       # 软删由实体字段 @TableLogic(value = "null", delval = "now()") 或业务 SQL 显式处理
+
+peilian:
+  security:
+    jwt:
+      # 必填，至少 32 字节（HS256）；local 由根目录 .env 提供，prod 由容器环境变量提供
+      secret: ${JWT_SECRET}
+      issuer: peilian
+      # 支持 30m / 7d 写法；对应 .env 的 JWT_ACCESS_TTL_MINUTES / JWT_REFRESH_TTL_DAYS
+      access-ttl: ${JWT_ACCESS_TTL_MINUTES:30}m
+      refresh-ttl: ${JWT_REFRESH_TTL_DAYS:7}d
 
 springdoc:
   api-docs:
