@@ -33,10 +33,10 @@ mybatis-plus:
   global-config:
     banner: false
     db-config:
-      id-type: assign_id
-      logic-delete-field: deleted
-      logic-delete-value: 1
-      logic-not-delete-value: 0
+      # 主键策略与表结构一致：BIGINT UNSIGNED AUTO_INCREMENT（docs/03 第 1 节），插入后由驱动回填
+      id-type: auto
+      # 不配置全局逻辑删除：仅部分表有 deleted_at(DATETIME NULL)，
+      # 软删由实体字段 @TableLogic(value = "null", delval = "now()") 或业务 SQL 显式处理
 
 springdoc:
   api-docs:

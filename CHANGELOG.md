@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Added
+- W1-01 后端基础设施：`peilian-bootstrap` 补齐持久层/Redis/Flyway/接口文档/监控依赖；拆分 `application-local.yml` 与 `application-prod.yml`（prod 缺环境变量启动即失败）
+- W1-02 通用契约：统一响应与错误码、`GlobalExceptionHandler`、`TraceIdFilter`、`MaskUtils`/`HashUtils`/`JsonUtils`，31 个单测
+- W1-03 数据层：Flyway 迁移 V1/V2/V4/V6（users、user_quota、job_targets、resumes、resume_diagnoses、prompt_templates、llm_call_logs、audit_logs 共 8 张表）；MyBatis-Plus 分页与时间自动填充；Jackson 长整型转字符串与时间格式约定
+
 ### Planned
 - W1：用户与认证、简历上传解析、DE 基础设施与 CI 初始化
 - W2：题库检索、面试会话状态机、首题生成
