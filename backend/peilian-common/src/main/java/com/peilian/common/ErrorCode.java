@@ -30,6 +30,7 @@ public enum ErrorCode {
     RESUME_PARSE_FAILED(30001, 422, "简历解析失败"),
     RESUME_DUPLICATE(30002, 409, "简历已存在"),
     FILE_TYPE_NOT_ALLOWED(30003, 415, "不支持的文件类型"),
+    RESUME_LIMIT_EXCEEDED(30004, 409, "简历数量已达上限"),
 
     // 40xxx 面试
     INTERVIEW_ALREADY_IN_PROGRESS(40009, 409, "已有进行中的面试"),

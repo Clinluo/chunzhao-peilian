@@ -10,6 +10,7 @@
 - W1-03 数据层：Flyway 迁移 V1/V2/V4/V6（users、user_quota、job_targets、resumes、resume_diagnoses、prompt_templates、llm_call_logs、audit_logs 共 8 张表）；MyBatis-Plus 分页与时间自动填充；Jackson 长整型转字符串与时间格式约定
 - W1-04 认证鉴权：Spring Security 无状态过滤链（20001/20003/20004 统一包络）；JWT HS256 Access Token；Refresh Token 不透明串 + Redis 白名单（`rt:{jti}`/`rt:used:{jti}`/`rt:user:{uid}`），一次性轮换与重放吊销全部会话；注册/登录/刷新/登出接口与 BCrypt 存储，35 个 user 模块单测
 - W1-05 每日配额：`QuotaService`（`tryConsume`/`remaining`/`refund`）Redis Lua 预检（`quota:{uid}:{yyyyMMdd}:{type}`，TTL 至次日零点）+ MySQL 条件更新/`INSERT IGNORE` 抢占/异常回滚/上限校正，超限 429/20029 带 `{type,limit,resetAt}`；`GET /api/v1/users/me`（信息 + 当日配额快照）、`PATCH /api/v1/users/me`（改昵称）；28 个新增单测 + 真实 MySQL/Redis 并发集成测试（10 线程扣 3 额度仅 3 次成功）
+- W1-06 简历上传：`POST/GET/DELETE /api/v1/resumes`；扩展名白名单（pdf/docx）+ 魔数校验（PDF `%PDF-`；DOCX 为 ZIP 且含 `[Content_Types].xml` 与 `word/document.xml`）+ 5MB 上限 + 文件名规范化（去路径/控制字符、超长截断）；`LocalFileStorage` 原子落盘与路径穿越防护；同用户 SHA-256 去重返回已有记录（200，`duplicated=true`），软删记录复活复用；单用户 10 份上限（409/30004）；分页列表、详情（`parsedJson` 对象化）、本人软删（越权 404）；63 个新增单测
 
 ### Planned
 - W1：用户与认证、简历上传解析、DE 基础设施与 CI 初始化

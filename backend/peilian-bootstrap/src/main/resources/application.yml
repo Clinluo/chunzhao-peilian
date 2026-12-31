@@ -20,16 +20,17 @@ spring:
   mvc:
     problemdetails:
       enabled: false
+  # 简历上传硬上限（Spring multipart 层，超出直接 413/10013）；业务上限 5MB 由 peilian.resume 再校验
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 10MB
   jackson:
     default-property-inclusion: non_null
     deserialization:
       fail-on-unknown-properties: false
     date-format: yyyy-MM-dd'T'HH:mm:ssXXX
     time-zone: Asia/Shanghai
-  servlet:
-    multipart:
-      max-file-size: 8MB
-      max-request-size: 10MB
 
 mybatis-plus:
   configuration:
@@ -51,6 +52,10 @@ peilian:
       # 支持 30m / 7d 写法；对应 .env 的 JWT_ACCESS_TTL_MINUTES / JWT_REFRESH_TTL_DAYS
       access-ttl: ${JWT_ACCESS_TTL_MINUTES:30}m
       refresh-ttl: ${JWT_REFRESH_TTL_DAYS:7}d
+  resume:
+    # 单个简历文件上限（MB）与单用户最多保留份数（docs/01 2.2）；Spring multipart 8MB 硬上限兜底
+    max-size-mb: ${PEILIAN_RESUME_MAX_SIZE_MB:5}
+    max-per-user: ${PEILIAN_RESUME_MAX_PER_USER:10}
 
 springdoc:
   api-docs:
