@@ -7,7 +7,8 @@ services:
   mysql:
     image: mysql:8.0
     container_name: peilian-mysql
-    restart: unless-stopped
+    # 不随 Docker Desktop 自动启动，开发时手动 up -d（见 docs/05 收尾清理约定）
+    restart: "no"
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-peilian_root}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-peilian}
@@ -33,7 +34,8 @@ services:
   redis:
     image: redis:7-alpine
     container_name: peilian-redis
-    restart: unless-stopped
+    # 不随 Docker Desktop 自动启动，开发时手动 up -d
+    restart: "no"
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"
@@ -48,7 +50,7 @@ services:
   prometheus:
     image: prom/prometheus:v2.54.1
     container_name: peilian-prometheus
-    restart: unless-stopped
+    restart: "no"
     profiles: ["observability"]
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
@@ -59,7 +61,7 @@ services:
   grafana:
     image: grafana/grafana:11.2.0
     container_name: peilian-grafana
-    restart: unless-stopped
+    restart: "no"
     profiles: ["observability"]
     environment:
       GF_SECURITY_ADMIN_USER: admin
