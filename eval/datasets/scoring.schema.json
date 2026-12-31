@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://peilian.local/eval/scoring-sample.schema.json",
+  "title": "评分评测样本",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "split", "category", "question", "answer", "human", "annotator"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^s-[0-9]{4}$" },
+    "split": { "type": "string", "enum": ["dev", "test"] },
+    "category": {
+      "type": "string",
+      "enum": ["JAVA_BASIC", "JVM", "CONCURRENCY", "MYSQL", "REDIS", "PROJECT", "HR"]
+    },
+    "question": { "type": "string", "minLength": 5 },
+    "answer": { "type": "string", "minLength": 10 },
+    "reference": { "type": "string", "minLength": 1 },
+    "human": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tech", "depth", "structure", "expression", "fit", "overall"],
+      "properties": {
+        "tech": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "depth": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "structure": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "expression": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "fit": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "overall": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "annotator": { "type": "string", "minLength": 1 },
+    "notes": { "type": "string" }
+  }
+}
