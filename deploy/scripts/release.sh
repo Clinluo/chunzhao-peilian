@@ -64,6 +64,24 @@ ssh_remote "set -e
   mkdir -p '${DEPLOY_PATH}/images' '${DEPLOY_PATH}/nginx' '${DEPLOY_PATH}/data/resumes' '${DEPLOY_PATH}/logs'
 " || die "服务器预检失败（见上方 remote 提示）"
 
+# ---------- 0.5 服务器缺少基础镜像时从本机离线导入（仅首次部署/升级基础镜像时发生） ----------
+MISSING_BASE="$(ssh_remote 'for i in mysql:8.0 redis:7-alpine; do docker image inspect "$i" >/dev/null 2>&1 || echo "$i"; done' | tr '\n' ' ' | sed 's/ $//')"
+if [ -n "$MISSING_BASE" ]; then
+  say "服务器缺少基础镜像（${MISSING_BASE}），从本机导出上传（仅首次，约 1~2 分钟）"
+  for img in $MISSING_BASE; do
+    docker image inspect "$img" >/dev/null 2>&1 || die "本机缺少基础镜像 ${img}，请先 docker pull ${img} 或启动本地 compose 依赖后再发布"
+  done
+  BASE_TAR="/tmp/peilian-base-images.tar.gz"
+  # shellcheck disable=SC2086
+  docker save $MISSING_BASE | gzip -1 > "$BASE_TAR"
+  ls -lh "$BASE_TAR" | awk '{print "基础镜像包大小: " $5}'
+  scp_to "$BASE_TAR" "${DEPLOY_PATH}/images/peilian-base-images.tar.gz.part"
+  ssh_remote "mv '${DEPLOY_PATH}/images/peilian-base-images.tar.gz.part' '${DEPLOY_PATH}/images/peilian-base-images.tar.gz' && docker load -i '${DEPLOY_PATH}/images/peilian-base-images.tar.gz' | sed 's/^/[remote] /' && rm -f '${DEPLOY_PATH}/images/peilian-base-images.tar.gz'"
+  rm -f "$BASE_TAR"
+else
+  say "服务器基础镜像已就绪（mysql:8.0 / redis:7-alpine）"
+fi
+
 # ---------- 1. 构建镜像（BuildKit 缓存 Maven/npm 依赖） ----------
 if [ "${SKIP_BUILD:-0}" != "1" ]; then
   say "构建后端镜像 peilian-backend:${TAG}（多阶段 Maven 构建，首次较慢）"
@@ -78,7 +96,9 @@ else
 fi
 
 # ---------- 2. 导出并上传镜像 ----------
-TAR_LOCAL="${TMPDIR:-/tmp}/peilian-images-${TAG}.tar.gz"
+# 固定使用 POSIX 风格 /tmp（Git Bash 下会映射到系统临时目录），避免与 Windows 原生路径混用
+TAR_LOCAL="/tmp/peilian-images-${TAG}.tar.gz"
+trap 'rm -f "$TAR_LOCAL"' EXIT
 say "导出镜像 docker save | gzip → ${TAR_LOCAL}"
 docker save "peilian-backend:${TAG}" "peilian-web:${TAG}" | gzip -1 > "$TAR_LOCAL"
 ls -lh "$TAR_LOCAL" | awk '{print "镜像包大小: " $5}'
@@ -88,7 +108,6 @@ scp_to "$TAR_LOCAL" "${DEPLOY_PATH}/images/peilian-images-${TAG}.tar.gz.part"
 ssh_remote "mv '${DEPLOY_PATH}/images/peilian-images-${TAG}.tar.gz.part' '${DEPLOY_PATH}/images/peilian-images-${TAG}.tar.gz'"
 scp_to "deploy/docker-compose.prod.yml" "${DEPLOY_PATH}/docker-compose.prod.yml.tmp"
 ssh_remote "mv '${DEPLOY_PATH}/docker-compose.prod.yml.tmp' '${DEPLOY_PATH}/docker-compose.prod.yml'"
-rm -f "$TAR_LOCAL"
 
 # ---------- 3. 服务器加载、启动、健康检查、失败自动回滚 ----------
 say "服务器加载镜像并发布（含 60s 健康检查与自动回滚）"

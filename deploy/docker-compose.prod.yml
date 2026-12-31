@@ -4,6 +4,7 @@
 #   APP_TAG=<tag> docker compose --env-file .env -f docker-compose.prod.yml up -d
 # 说明：
 # - 只有 nginx 暴露 80；backend 仅绑定 127.0.0.1:8080 供本机健康检查；mysql/redis 不暴露端口
+# - 所有镜像均由 deploy/scripts/release.sh 通过 docker load 预置（pull_policy: never，避免国内拉取卡住）
 # - 所有密钥来自 /opt/peilian/.env（chmod 600，不入库）
 # - 容器名与网络与本地开发 compose（project=peilian）隔离，避免同机冲突
 
@@ -18,6 +19,7 @@ x-logging: &default-logging
 services:
   mysql:
     image: mysql:8.0
+    pull_policy: never
     container_name: peilian-prod-mysql
     restart: unless-stopped
     environment:
@@ -48,6 +50,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    pull_policy: never
     container_name: peilian-prod-redis
     restart: unless-stopped
     environment:
@@ -67,6 +70,7 @@ services:
 
   backend:
     image: peilian-backend:${APP_TAG:?请通过 APP_TAG 指定镜像标签}
+    pull_policy: never
     container_name: peilian-prod-backend
     restart: unless-stopped
     depends_on:
@@ -112,6 +116,7 @@ services:
 
   nginx:
     image: peilian-web:${APP_TAG:?请通过 APP_TAG 指定镜像标签}
+    pull_policy: never
     container_name: peilian-prod-nginx
     restart: unless-stopped
     depends_on:
