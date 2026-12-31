@@ -11,7 +11,9 @@ public enum ErrorCode {
     // 10xxx 通用 / 参数
     BAD_REQUEST(10001, 400, "请求参数有误"),
     VALIDATION_FAILED(10002, 400, "参数校验失败"),
+    UNSUPPORTED_MEDIA_TYPE(10003, 415, "不支持的请求媒体类型"),
     NOT_FOUND(10004, 404, "资源不存在"),
+    METHOD_NOT_ALLOWED(10005, 405, "请求方法不支持"),
     CONFLICT(10009, 409, "资源状态冲突"),
     IDEMPOTENCY_KEY_REUSED(10009, 409, "幂等键已被不同请求使用"),
     PAYLOAD_TOO_LARGE(10013, 413, "请求体过大"),

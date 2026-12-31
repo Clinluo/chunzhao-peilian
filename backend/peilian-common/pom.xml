@@ -10,6 +10,46 @@
     </parent>
     <artifactId>peilian-common</artifactId>
     <name>peilian-common</name>
-    <description>通用契约：统一响应、错误码、业务异常、分页、工具（不依赖任何业务模块）</description>
-    <!-- W1 按需补充：spring-web（异常处理/TraceIdFilter）、spring-data-redis（幂等组件）、jackson-databind -->
+    <description>通用契约：统一响应、错误码、业务异常、分页、脱敏/哈希/JSON 工具、全局异常处理与链路追踪</description>
+
+    <dependencies>
+        <!-- 仅需 Web MVC 注解与 Servlet API，不引入 starter-web（避免把整个 Web 栈带给下游模块） -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+
+        <!-- 测试 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 </project>
