@@ -56,6 +56,21 @@ peilian:
     # 单个简历文件上限（MB）与单用户最多保留份数（docs/01 2.2）；Spring multipart 8MB 硬上限兜底
     max-size-mb: ${PEILIAN_RESUME_MAX_SIZE_MB:5}
     max-per-user: ${PEILIAN_RESUME_MAX_PER_USER:10}
+    # 异步解析 Worker（W1-07，docs/02 4.1、ADR-0005）
+    parse:
+      enabled: ${PEILIAN_RESUME_PARSE_ENABLED:true}
+      max-retries: 3
+      # 第 1/2/3 次重试退避
+      backoff: [2s, 8s, 30s]
+      min-text-chars: 100
+      max-text-chars: 100000
+      ai-max-chars: 12000
+      claim-idle: 60s
+      poll-interval-ms: 300
+      initial-delay-ms: 1000
+      claim-interval-ms: 30000
+      compensate-after-ms: 60000
+      compensate-interval-ms: 60000
 
 springdoc:
   api-docs:

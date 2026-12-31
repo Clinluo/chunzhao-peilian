@@ -9,12 +9,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.peilian.common.BizException;
 import com.peilian.common.ErrorCode;
 import com.peilian.common.PageResult;
+import com.peilian.common.task.TaskQueue;
 import com.peilian.resume.internal.config.ResumeProperties;
 import com.peilian.resume.internal.dto.ResumeDetailResponse;
 import com.peilian.resume.internal.dto.ResumeSummaryResponse;
 import com.peilian.resume.internal.dto.ResumeUploadResult;
 import com.peilian.resume.internal.entity.Resume;
 import com.peilian.resume.internal.mapper.ResumeMapper;
+import com.peilian.resume.internal.parse.ResumeParseQueue;
 import com.peilian.resume.internal.storage.FileStorage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,9 +41,10 @@ import java.util.Objects;
  *   <li>同哈希记录已软删 → 复活复用原记录（重置为 PENDING，重新写入文件），仍返回 200；</li>
  *   <li>新文件：校验通过 → 落盘 → 落库 PENDING（202）；并发插入由唯一索引兜底并清理多余文件；</li>
  *   <li>单用户未删除简历数量上限 10 份，达到上限返回 30004/409；</li>
- *   <li>删除为软删（deleted_at），文件保留供异步清理任务在 7 天内物理删除（后续里程碑实现）。</li>
+ *   <li>删除为软删（deleted_at），文件保留供异步清理任务在 7 天内物理删除（后续里程碑实现）；</li>
+ *   <li>新建/复活成功后投递解析任务到 {@code stream:resume-parse}（W1-07）；入队失败不阻断上传，由 Worker 的
+ *       PENDING 补偿扫描兜底重发。</li>
  * </ul>
- * 异步解析入队（stream:resume-parse）在 W1-07 接入解析 Worker 时补充。
  */
 @Service
 public class ResumeService {
@@ -56,21 +59,23 @@ public class ResumeService {
     private final ResumeFileValidator fileValidator;
     private final ResumeProperties properties;
     private final ObjectMapper objectMapper;
+    private final TaskQueue taskQueue;
     private final Clock clock;
 
     @Autowired
     public ResumeService(ResumeMapper resumeMapper, FileStorage fileStorage, ResumeFileValidator fileValidator,
-                         ResumeProperties properties, ObjectMapper objectMapper) {
-        this(resumeMapper, fileStorage, fileValidator, properties, objectMapper, Clock.system(ZONE));
+                         ResumeProperties properties, ObjectMapper objectMapper, TaskQueue taskQueue) {
+        this(resumeMapper, fileStorage, fileValidator, properties, objectMapper, taskQueue, Clock.system(ZONE));
     }
 
     ResumeService(ResumeMapper resumeMapper, FileStorage fileStorage, ResumeFileValidator fileValidator,
-                  ResumeProperties properties, ObjectMapper objectMapper, Clock clock) {
+                  ResumeProperties properties, ObjectMapper objectMapper, TaskQueue taskQueue, Clock clock) {
         this.resumeMapper = resumeMapper;
         this.fileStorage = fileStorage;
         this.fileValidator = fileValidator;
         this.properties = properties;
         this.objectMapper = objectMapper;
+        this.taskQueue = taskQueue;
         this.clock = clock;
     }
 
@@ -117,6 +122,7 @@ public class ResumeService {
         }
         log.info("resume uploaded userId={} resumeId={} size={} ext={}",
                 userId, resume.getId(), resume.getFileSize(), validated.ext());
+        enqueueParse(resume.getId());
         return new ResumeUploadResult(resume.getId(), Resume.STATUS_PENDING, validated.fileName(), true);
     }
 
@@ -203,7 +209,18 @@ public class ResumeService {
             safeDelete(existing.getStorageKey());
         }
         log.info("resume revived userId={} resumeId={}", userId, existing.getId());
+        enqueueParse(existing.getId());
         return new ResumeUploadResult(existing.getId(), Resume.STATUS_PENDING, validated.fileName(), false);
+    }
+
+    /** 投递解析任务；失败只记录告警，由 Worker 的 PENDING 补偿扫描兜底。 */
+    private void enqueueParse(Long resumeId) {
+        try {
+            taskQueue.publish(ResumeParseQueue.STREAM,
+                    Map.of(ResumeParseQueue.FIELD_RESUME_ID, String.valueOf(resumeId)));
+        } catch (RuntimeException e) {
+            log.warn("简历解析任务入队失败，等待补偿扫描重发 resumeId={} err={}", resumeId, e.toString());
+        }
     }
 
     private void ensureCapacity(Long userId) {

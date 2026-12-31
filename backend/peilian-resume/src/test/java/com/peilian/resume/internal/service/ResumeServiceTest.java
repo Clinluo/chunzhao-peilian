@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.peilian.common.BizException;
 import com.peilian.common.ErrorCode;
 import com.peilian.common.PageResult;
+import com.peilian.common.task.TaskQueue;
 import com.peilian.resume.internal.ResumeTestFiles;
 import com.peilian.resume.internal.config.ResumeProperties;
 import com.peilian.resume.internal.config.StorageProperties;
@@ -15,6 +16,7 @@ import com.peilian.resume.internal.dto.ResumeSummaryResponse;
 import com.peilian.resume.internal.dto.ResumeUploadResult;
 import com.peilian.resume.internal.entity.Resume;
 import com.peilian.resume.internal.mapper.ResumeMapper;
+import com.peilian.resume.internal.parse.ResumeParseQueue;
 import com.peilian.resume.internal.storage.LocalFileStorage;
 import com.peilian.resume.internal.storage.StorageException;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
@@ -50,6 +52,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -70,6 +73,9 @@ class ResumeServiceTest {
     @Mock
     private ResumeMapper resumeMapper;
 
+    @Mock
+    private TaskQueue taskQueue;
+
     private Path storageRoot;
     private LocalFileStorage fileStorage;
     private ResumeProperties properties;
@@ -89,7 +95,7 @@ class ResumeServiceTest {
         fileStorage = new LocalFileStorage(storageProperties);
         properties = new ResumeProperties();
         resumeService = new ResumeService(resumeMapper, fileStorage, new ResumeFileValidator(properties),
-                properties, new ObjectMapper(), FIXED);
+                properties, new ObjectMapper(), taskQueue, FIXED);
     }
 
     private static MockMultipartFile pdfFile(String name, String variant) {
@@ -146,6 +152,27 @@ class ResumeServiceTest {
         assertEquals(1, storedFileCount());
         // 落盘内容与上传字节一致
         org.junit.jupiter.api.Assertions.assertArrayEquals(content, fileStorage.load(saved.getStorageKey()));
+        // W1-07：提交后投递解析任务（字段 resumeId）
+        verify(taskQueue).publish(ResumeParseQueue.STREAM,
+                Map.of(ResumeParseQueue.FIELD_RESUME_ID, String.valueOf(100L)));
+    }
+
+    @Test
+    void uploadEnqueueFailureDoesNotFailUpload() {
+        when(resumeMapper.selectAnyByUserAndHash(eq(UID), any())).thenReturn(null);
+        when(resumeMapper.selectCount(any())).thenReturn(0L);
+        doAnswer(inv -> {
+            ((Resume) inv.getArgument(0)).setId(102L);
+            return 1;
+        }).when(resumeMapper).insert(any(Resume.class));
+        doThrow(new IllegalStateException("redis down")).when(taskQueue).publish(any(String.class), any(Map.class));
+
+        ResumeUploadResult result = resumeService.upload(UID, pdfFile("入队失败.pdf", "enqueue-fail"));
+
+        assertEquals(new ResumeUploadResult(102L, Resume.STATUS_PENDING, "入队失败.pdf", true), result);
+        assertEquals(1, storedFileCount());
+        verify(taskQueue).publish(ResumeParseQueue.STREAM,
+                Map.of(ResumeParseQueue.FIELD_RESUME_ID, String.valueOf(102L)));
     }
 
     @Test
@@ -160,6 +187,7 @@ class ResumeServiceTest {
         verify(resumeMapper, never()).selectCount(any());
         verify(resumeMapper, never()).update(any(), any());
         assertEquals(0, storedFileCount());
+        verifyNoInteractions(taskQueue);
     }
 
     @Test
@@ -178,6 +206,9 @@ class ResumeServiceTest {
         // 旧文件被清理，新文件落盘
         assertThrows(StorageException.class, () -> fileStorage.load(oldKey));
         assertEquals(1, storedFileCount());
+        // 复活后重新投递解析任务（复用原 ID）
+        verify(taskQueue).publish(ResumeParseQueue.STREAM,
+                Map.of(ResumeParseQueue.FIELD_RESUME_ID, String.valueOf(100L)));
     }
 
     @Test
@@ -224,6 +255,7 @@ class ResumeServiceTest {
 
         assertEquals(new ResumeUploadResult(100L, Resume.STATUS_PENDING, "已有.pdf", false), result);
         assertEquals(0, storedFileCount(), "并发冲突时应清理本次已写入的文件");
+        verifyNoInteractions(taskQueue);
     }
 
     @Test
@@ -241,6 +273,8 @@ class ResumeServiceTest {
         assertEquals(new ResumeUploadResult(100L, Resume.STATUS_PENDING, "复活.pdf", false), result);
         assertEquals(1, storedFileCount());
         verify(resumeMapper).update(any(), any());
+        verify(taskQueue).publish(ResumeParseQueue.STREAM,
+                Map.of(ResumeParseQueue.FIELD_RESUME_ID, String.valueOf(100L)));
     }
 
     @Test

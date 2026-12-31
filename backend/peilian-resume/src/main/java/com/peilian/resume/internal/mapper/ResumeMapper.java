@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * resumes 表访问。仅 peilian-resume 内部使用。
@@ -31,4 +32,40 @@ public interface ResumeMapper extends BaseMapper<Resume> {
              WHERE id = #{id} AND user_id = #{userId} AND deleted_at IS NULL
             """)
     int softDelete(@Param("id") Long id, @Param("userId") Long userId, @Param("deletedAt") LocalDateTime deletedAt);
+
+    /** 解析开始：PENDING/PARSING → PARSING（仅未删除记录）；返回影响行数，0 表示状态已变化。 */
+    @Update("""
+            UPDATE resumes
+               SET parse_status = 'PARSING', updated_at = #{now}
+             WHERE id = #{id} AND deleted_at IS NULL AND parse_status IN ('PENDING', 'PARSING')
+            """)
+    int markParsing(@Param("id") Long id, @Param("now") LocalDateTime now);
+
+    /** 解析成功：写入档案与脱敏文本并置 PARSED（仅未删除且仍为 PENDING/PARSING 的记录）。 */
+    @Update("""
+            UPDATE resumes
+               SET parse_status = 'PARSED', parsed_json = #{parsedJson}, masked_text = #{maskedText},
+                   parse_error = NULL, updated_at = #{now}
+             WHERE id = #{id} AND deleted_at IS NULL AND parse_status IN ('PENDING', 'PARSING')
+            """)
+    int markParsed(@Param("id") Long id, @Param("parsedJson") String parsedJson,
+                   @Param("maskedText") String maskedText, @Param("now") LocalDateTime now);
+
+    /** 解析终态失败：写入面向用户的原因并置 FAILED（仅未删除且仍为 PENDING/PARSING 的记录）。 */
+    @Update("""
+            UPDATE resumes
+               SET parse_status = 'FAILED', parse_error = #{parseError}, updated_at = #{now}
+             WHERE id = #{id} AND deleted_at IS NULL AND parse_status IN ('PENDING', 'PARSING')
+            """)
+    int markFailed(@Param("id") Long id, @Param("parseError") String parseError, @Param("now") LocalDateTime now);
+
+    /** PENDING 超过给定时间仍未被处理的简历 ID（入队失败/消息丢失的补偿扫描，最多 limit 条）。 */
+    @Select("""
+            SELECT id FROM resumes
+             WHERE parse_status = 'PENDING' AND deleted_at IS NULL AND created_at < #{createdBefore}
+             ORDER BY id
+             LIMIT #{limit}
+            """)
+    List<Long> selectStalePendingIds(@Param("createdBefore") LocalDateTime createdBefore,
+                                     @Param("limit") int limit);
 }

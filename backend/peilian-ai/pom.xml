@@ -16,6 +16,15 @@
             <groupId>com.peilian</groupId>
             <artifactId>peilian-common</artifactId>
         </dependency>
-        <!-- W2-W3 按需补充：spring-boot-starter-web、spring-boot-starter-data-redis、resilience4j-spring-boot3、mysql/mybatis-plus -->
+        <!-- W1 仅需注解与配置绑定；W2/W3 再补 web/redis/resilience4j/mybatis-plus -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>

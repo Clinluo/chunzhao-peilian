@@ -39,6 +39,11 @@
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
         </dependency>
+        <!-- 队列封装（TaskQueue / RedisTaskQueue）：仅接口与 Stream 实现，连接工厂由使用方（bootstrap）提供 -->
+        <dependency>
+            <groupId>org.springframework.data</groupId>
+            <artifactId>spring-data-redis</artifactId>
+        </dependency>
 
         <!-- 测试 -->
         <dependency>
