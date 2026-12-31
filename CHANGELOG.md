@@ -1,0 +1,21 @@
+# Changelog
+
+本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与 [SemVer](https://semver.org/lang/zh-CN/)。
+
+## [Unreleased]
+
+### Planned
+- W1：用户与认证、简历上传解析、DE 基础设施与 CI 初始化
+- W2：题库检索、面试会话状态机、首题生成
+- W3：SSE 流式追问与断线续接、报告生成、AI 网关
+- W4：评测集与校准、注入防护、语义缓存、监控看板
+
+## [0.1.0-alpha.0] - 2026-12-31
+
+### Added
+- 项目仓库骨架：Maven 8 模块 + Vue 3 前端 + eval + deploy 目录
+- 设计文档：总览、需求、架构、数据模型、接口与 SSE 协议、开发计划、模块手册、工程规范、测试与评测、部署运维、风险登记
+- 架构决策记录 ADR-0001 ~ ADR-0005
+- Git 提交规范校验 hook 与开发脚本
+- 本地依赖编排：docker-compose（MySQL 8 / Redis 7，可选 Prometheus + Grafana）
+- 评测种子样例：评分一致性样本、Prompt 注入对抗样例
