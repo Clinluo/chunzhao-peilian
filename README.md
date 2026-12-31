@@ -73,7 +73,13 @@ docker compose --env-file .env -f deploy/docker-compose.yml up -d mysql redis
 # 3. 编译后端（注意 JDK 17）
 JAVA_HOME=D:/app/jdk17 mvn -f backend/pom.xml -DskipTests package
 
-# 4. 前端（W1 实现页面后执行）
+# 4. 启动后端（local profile 自动读取根目录 .env；本机 8080 被占用，本地端口为 8081）
+JAVA_HOME=D:/app/jdk17 java -jar backend/peilian-bootstrap/target/peilian-bootstrap-0.1.0-alpha.0.jar
+# 验证：
+#   curl http://127.0.0.1:8081/actuator/health   → status UP，components 含 db / redis
+#   http://127.0.0.1:8081/swagger-ui.html        → 接口文档（local 开启，prod 默认关闭）
+
+# 5. 前端（W1 实现页面后执行）
 cd frontend && npm install && npm run dev
 ```
 

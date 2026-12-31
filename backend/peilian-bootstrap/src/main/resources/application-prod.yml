@@ -1,0 +1,57 @@
+# ============================================================
+# prod profile（部署到服务器，Docker Compose 注入环境变量）
+# 规则：所有连接信息与密钥都必须由环境变量提供，不写默认密码；
+# 缺变量时启动直接失败并提示占位符名（预期行为，见 docs/06 第 0 节测试点）。
+# 不读取 .env 文件，避免把开发配置带进生产。
+# ============================================================
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:3306}/${MYSQL_DATABASE}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+    hikari:
+      pool-name: peilian-hikari
+      maximum-pool-size: 12
+      minimum-idle: 4
+      connection-timeout: 3000
+      validation-timeout: 2000
+      max-lifetime: 1740000
+
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: 2s
+      connect-timeout: 2s
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    clean-disabled: true
+
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:false}
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:false}
+
+peilian:
+  ai:
+    mock-enabled: ${PEILIAN_AI_MOCK_ENABLED:false}
+  storage:
+    root: ${PEILIAN_STORAGE_ROOT:/opt/peilian/data/resumes}
+  quota:
+    interview-per-day: ${PEILIAN_QUOTA_INTERVIEW_PER_DAY:3}
+    resume-diag-per-day: ${PEILIAN_QUOTA_RESUME_DIAG_PER_DAY:5}
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+
+logging:
+  level:
+    com.peilian: INFO

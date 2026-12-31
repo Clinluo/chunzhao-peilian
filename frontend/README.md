@@ -4,7 +4,7 @@
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173 ，/api 代理到 127.0.0.1:8080
+npm run dev        # http://localhost:5173 ，/api 代理到 127.0.0.1:8081
 npm run build      # 产出 dist/，由 Nginx 托管
 ```
 

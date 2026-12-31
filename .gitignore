@@ -33,8 +33,9 @@ pnpm-debug.log*
 !.env.example
 .secrets/
 secrets/
-application-local.yml
-application-prod.yml
+# application-local.yml / application-prod.yml 不含明文密钥（全部走环境变量），需要入库；
+# 仅忽略可能放本机覆盖项的 application-secret*.yml
+application-secret*.yml
 *.pem
 *.key
 *.p12

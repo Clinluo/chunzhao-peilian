@@ -22,12 +22,35 @@ spring:
       fail-on-unknown-properties: false
     date-format: yyyy-MM-dd'T'HH:mm:ssXXX
     time-zone: Asia/Shanghai
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 10MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: assign_id
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,prometheus
       base-path: /actuator
   endpoint:
     health:
@@ -44,22 +67,3 @@ logging:
     com.peilian: INFO
   file:
     name: logs/peilian.log
-
----
-# ============================================================
-# 说明：以下配置段为 W1 落地项，届时随依赖一起启用（当前脚手架未引入 JDBC / Redis / Flyway 依赖）。
-# 数据源、Redis、Flyway、线程池、OpenAPI 配置见 docs/06-模块开发手册.md 第 0 节与 docs/09 第 5 节。
-# ============================================================
-spring:
-  config:
-    activate:
-      on-profile: local
-
-peilian:
-  ai:
-    mock-enabled: true
-  storage:
-    root: ./data/resumes
-  quota:
-    interview-per-day: 3
-    resume-diag-per-day: 5
