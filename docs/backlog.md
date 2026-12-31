@@ -1,7 +1,7 @@
 # Backlog（Epic / Story）
 
 > 状态：`TODO` 未开始 · `DOING` 进行中 · `DONE` 完成 · `CUT` 本期不做（顺延 Post-v1）。每周五更新。
-> 「对应 WBS」见 [05-开发计划与排期.md](05-开发计划与排期.md)。当前版本：`v0.1.0-alpha.0`（2026-12-31）。
+> 「对应 WBS」见 [05-开发计划与排期.md](05-开发计划与排期.md)。当前版本：`v0.2.0`（2027-01-01，W1 完成）。
 
 ## E0 工程基础与规范
 
@@ -10,16 +10,16 @@
 | E0-S1 | 多模块 Maven 骨架 + 父 POM 依赖管理 | 脚手架 | DONE |
 | E0-S2 | 设计文档、ADR、开发计划、规范（11 份） | 脚手架 | DONE |
 | E0-S3 | Git 初始化、hooks、忽略规则、环境变量样例、Compose | 脚手架 | DONE |
-| E0-S4 | Spring Boot 配置完善（依赖、profile、线程池、logback、swagger） | W1-01 | TODO |
-| E0-S5 | 统一响应/异常/traceId/幂等组件 | W1-02 | TODO |
-| E0-S6 | CI：后端 test、前端 build、密钥扫描 | W1-08 | TODO |
+| E0-S4 | Spring Boot 配置完善（依赖、profile、线程池、logback、swagger） | W1-01 | DONE |
+| E0-S5 | 统一响应/异常/traceId/幂等组件 | W1-02 | DONE |
+| E0-S6 | CI：后端 test、前端 build、密钥扫描 | W1-08 | DONE（后端 test + 前端 build；密钥扫描以本地自查为主） |
 
 ## E1 账户与配额（用户拿到"身份和额度"）
 
 | ID | Story | 对应 WBS | 优先级 | 状态 |
 |---|---|---|---|---|
-| E1-S1 | 注册 / 登录 / 刷新 / 登出 | W1-04 | P0 | TODO |
-| E1-S2 | 每日配额扣减、退回与展示（含并发正确） | W1-05 | P0 | TODO |
+| E1-S1 | 注册 / 登录 / 刷新 / 登出 | W1-04 | P0 | DONE |
+| E1-S2 | 每日配额扣减、退回与展示（含并发正确） | W1-05 | P0 | DONE |
 | E1-S3 | 接口限流（滑动窗口）与错误体 | W2-06 | P0 | TODO |
 | E1-S4 | 编辑昵称 | W2-07 | P2 | TODO |
 
@@ -27,8 +27,8 @@
 
 | ID | Story | 对应 WBS | 优先级 | 状态 |
 |---|---|---|---|---|
-| E2-S1 | 上传简历（校验、去重、存储、软删） | W1-06 | P0 | TODO |
-| E2-S2 | 异步解析为结构化档案（脱敏、重试、死信） | W1-07 | P0 | TODO |
+| E2-S1 | 上传简历（校验、去重、存储、软删） | W1-06 | P0 | DONE |
+| E2-S2 | 异步解析为结构化档案（脱敏、重试、死信） | W1-07 | P0 | DONE（Mock 结构化抽取；真实模型在 W3 接入） |
 | E2-S3 | 目标岗位 CRUD | W2-05 | P0 | TODO |
 | E2-S4 | 简历- JD 诊断（匹配分/缺失技能/5 条改写） | W2-05 | P0 | TODO |
 
@@ -94,7 +94,7 @@
 
 | ID | Story | 对应 WBS | 优先级 | 状态 |
 |---|---|---|---|---|
-| E9-S1 | 部署脚本、Nginx、HTTPS、发布/回滚 | W1-08 | P0 | TODO |
+| E9-S1 | 部署脚本、Nginx、HTTPS、发布/回滚 | W1-08 | P0 | DOING（Docker 部署、Nginx、发布/回滚已完成并上线 `v0.2.0`；HTTPS 待域名） |
 | E9-S2 | 监控看板（3 块）与告警（4 条） | W4-05 | P0 | TODO |
 | E9-S3 | 压测（k6）初测与终测、性能报告 | W4-07 / W5-05 | P0 | TODO |
 | E9-S4 | 备份恢复演练 | W5-05 | P0 | TODO |
@@ -116,4 +116,8 @@
 ## 当前阻塞与决策记录
 
 - 2026-12-31：项目命名 `chunzhao-peilian`，仓库内模块前缀 `peilian`；JDK 固定 17（本机默认 25，需显式 `JAVA_HOME`）。
-- 待定（W1 前）：镜像发布方式（docker save 上传 vs 镜像仓库）、服务器供应商与域名、主备 LLM 供应商选型（DeepSeek + 通义）。
+- 2027-01-01：W1 完成并发布 `v0.2.0`；周复盘见 `docs/reports/weekly-W1.md`。
+- 2027-01-01：镜像发布方式定为「本机构建 → `docker save | gzip` 上传 → 服务器 `docker load`」；因国内拉取 Docker Hub 不稳定，`release.sh` 首次自动离线导入 `mysql:8.0` / `redis:7-alpine` 基础镜像，compose 全部 `pull_policy: never`。
+- 2027-01-01：服务器为华为云 ECS 2C4G（北京四，`114.116.207.127`），部署于 `/opt/peilian`；暂无域名，先用 HTTP + IP，HTTPS 待域名就绪（E9-S1 保持 DOING）。
+- 2027-01-01：服务器 SSH 已加固（仅公钥登录、禁用密码、root 强密码存本机 `.secrets/`）。
+- 待定（W2 前）：主备 LLM 供应商选型与 API Key（计划 DeepSeek + 通义，W3-01 前确定即可）。

@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### Planned
+- W2：题库检索、面试会话状态机、首题生成、前端页面
+- W3：SSE 流式追问与断线续接、报告生成、AI 网关真实调用
+- W4：评测集与校准、注入防护、语义缓存、监控看板
+
+## [0.2.0] - 2027-01-01
+
 ### Added
 - W1-01 后端基础设施：`peilian-bootstrap` 补齐持久层/Redis/Flyway/接口文档/监控依赖；拆分 `application-local.yml` 与 `application-prod.yml`（prod 缺环境变量启动即失败）
 - W1-02 通用契约：统一响应与错误码、`GlobalExceptionHandler`、`TraceIdFilter`、`MaskUtils`/`HashUtils`/`JsonUtils`，31 个单测
@@ -13,12 +20,7 @@
 - W1-06 简历上传：`POST/GET/DELETE /api/v1/resumes`；扩展名白名单（pdf/docx）+ 魔数校验（PDF `%PDF-`；DOCX 为 ZIP 且含 `[Content_Types].xml` 与 `word/document.xml`）+ 5MB 上限 + 文件名规范化（去路径/控制字符、超长截断）；`LocalFileStorage` 原子落盘与路径穿越防护；同用户 SHA-256 去重返回已有记录（200，`duplicated=true`），软删记录复活复用；单用户 10 份上限（409/30004）；分页列表、详情（`parsedJson` 对象化）、本人软删（越权 404）；63 个新增单测
 - W1-07 简历解析：`DocumentTextExtractor`（PDFBox 3.0.4 / POI 5.4.1，损坏、加密、扫描件统一友好提示）；`MaskUtils` 脱敏后入库；`TaskQueue`/`RedisTaskQueue`（Redis Stream 消费组 + ZSet 延迟重试 + 死信流 `stream:resume-parse:dead`）；`ResumeParseWorker` 定时轮询、30s 消费组空闲认领（XCLAIM）、PENDING 超时补偿重投，重启不丢任务；`ResumeParseProcessor` 状态机 `PENDING→PARSING→PARSED/FAILED`（CAS 条件更新防并发覆盖），失败退避 `2s/8s/30s` 重试 3 次后进死信并置 `FAILED`；`AiGateway`/`MockProvider`/`MockResumeParser` 规则抽取档案 JSON（`schemaVersion:1`，name/education/skills/projects/awards/summary），`ResumeProfileValidator` 白名单校验与非法输出修复重试 1 次；上传新建/复活后自动入队；新增 42 个单测 + 7 个 `PEILIAN_IT=true` 集成测试
 - W1-08 部署与 CI：`deploy/Dockerfile`（多阶段 Maven 3.9 + JDK 17 → JRE 17，非 root UID 10001）与 `deploy/Dockerfile.web`（Node 22 构建 → Nginx 1.27）；`deploy/docker-compose.prod.yml`（mysql/redis/backend/nginx 四容器，仅 nginx 80 与 backend `127.0.0.1:8080` 暴露，资源限额、健康检查、日志滚动、全部 `pull_policy: never`）；`deploy/nginx/peilian.container.conf`（history 路由兜底、`/api` 反代、SSE 专项、`/actuator` 与 Swagger 用 Basic Auth 保护）；`deploy/scripts/release.sh`（预检 → 首次离线导入基础镜像 → 构建/导出/scp → 远端 `docker load` + `compose up -d` + 60s 健康检查 + 失败自动回滚 + 旧镜像清理 + `RELEASES.md`/`.current_tag`）；`deploy/env.prod.example`；`.github/workflows/ci.yml`（push/PR 触发：后端 `mvn test` + 前端 `npm run build`，已全部通过）；在华为云 2C4G ECS 上线 v0.2.0，公网验证前端首页、健康检查/Swagger 的 401→Basic Auth 200、注册登录、DOCX 上传解析 `PARSED` 全通；服务器同步完成 SSH 公钥登录、强密码与禁用密码登录加固
-
-### Planned
-- W1：用户与认证、简历上传解析、DE 基础设施与 CI 初始化
-- W2：题库检索、面试会话状态机、首题生成
-- W3：SSE 流式追问与断线续接、报告生成、AI 网关
-- W4：评测集与校准、注入防护、语义缓存、监控看板
+- W1-09 文档与复盘：`docs/reports/weekly-W1.md` 周复盘；`docs/backlog.md` W1 条目置 `DONE`；`docs/10` 风险登记册补充国内镜像网络风险与缓解；`CHANGELOG` 归档 `v0.2.0`；打附注 tag `v0.2.0` 并推送（W1 出口：公网可用接口完成注册→登录→上传简历→查看解析档案，Mock 结构化输出字段正确）
 
 ## [0.1.0-alpha.0] - 2026-12-31
 
