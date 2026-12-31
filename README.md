@@ -1,8 +1,10 @@
 # 春招陪练（chunzhao-peilian）
 
+[![CI](https://github.com/Clinluo/chunzhao-peilian/actions/workflows/ci.yml/badge.svg)](https://github.com/Clinluo/chunzhao-peilian/actions/workflows/ci.yml)
+
 面向 Java 后端校招的 AI 模拟面试与求职备战平台：上传简历 → 粘贴 JD → 模拟面试（流式追问）→ 可解释的评估报告 → 面经社区与学习计划。
 
-> 当前版本：`v0.1.0-alpha.0`（工程脚手架 + 全套设计文档，尚未进入功能开发）
+> 当前状态：W1 进行中（`v0.2.0` 开发中）—— 基础设施、认证鉴权、每日配额、简历上传/解析（异步 Worker + 死信）、Docker 部署与 GitHub Actions CI 已完成
 > 开发起点：2027-01-01，目标 `v1.0.0`：2027-02-11（春招正式批前）
 
 ## 为什么做这个项目
@@ -60,7 +62,7 @@ chunzhao-peilian/
 | Node.js | 20+ | 本机 22 |
 | Docker | 24+ | 跑 MySQL / Redis |
 
-## 快速开始（脚手架阶段）
+## 快速开始（本地开发）
 
 ```bash
 # 1. 安装提交信息校验 hook（只需一次）
@@ -79,9 +81,21 @@ JAVA_HOME=D:/app/jdk17 java -jar backend/peilian-bootstrap/target/peilian-bootst
 #   curl http://127.0.0.1:8081/actuator/health   → status UP，components 含 db / redis
 #   http://127.0.0.1:8081/swagger-ui.html        → 接口文档（local 开启，prod 默认关闭）
 
-# 5. 前端（W1 实现页面后执行）
+# 5. 前端（页面在 W2 起逐步补齐）
 cd frontend && npm install && npm run dev
 ```
+
+## 测试与部署
+
+```bash
+cd backend && mvn test                       # 232 个单测（9 个 PEILIAN_IT 集成测试默认跳过）
+PEILIAN_IT=true mvn -pl peilian-bootstrap -am test -Dtest=ResumeParseIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false
+
+# 生产部署（本机构建镜像并上传服务器，详见 docs/09 第 3 节）
+DEPLOY_HOST=<服务器公网IP> bash deploy/scripts/release.sh v0.2.0
+```
+
+CI 由 GitHub Actions 执行后端单测与前端构建（`.github/workflows/ci.yml`）。
 
 ## 版本与分支
 
