@@ -1,0 +1,65 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: peilian
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  mvc:
+    problemdetails:
+      enabled: false
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: false
+    date-format: yyyy-MM-dd'T'HH:mm:ssXXX
+    time-zone: Asia/Shanghai
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: peilian
+
+logging:
+  level:
+    root: INFO
+    com.peilian: INFO
+  file:
+    name: logs/peilian.log
+
+---
+# ============================================================
+# 说明：以下配置段为 W1 落地项，届时随依赖一起启用（当前脚手架未引入 JDBC / Redis / Flyway 依赖）。
+# 数据源、Redis、Flyway、线程池、OpenAPI 配置见 docs/06-模块开发手册.md 第 0 节与 docs/09 第 5 节。
+# ============================================================
+spring:
+  config:
+    activate:
+      on-profile: local
+
+peilian:
+  ai:
+    mock-enabled: true
+  storage:
+    root: ./data/resumes
+  quota:
+    interview-per-day: 3
+    resume-diag-per-day: 5

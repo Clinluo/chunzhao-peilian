@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.peilian</groupId>
+        <artifactId>peilian-backend</artifactId>
+        <version>0.1.0-alpha.0</version>
+    </parent>
+    <artifactId>peilian-resume</artifactId>
+    <name>peilian-resume</name>
+    <description>简历上传/解析/脱敏/诊断、目标岗位</description>
+    <dependencies>
+        <dependency>
+            <groupId>com.peilian</groupId>
+            <artifactId>peilian-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.peilian</groupId>
+            <artifactId>peilian-ai</artifactId>
+        </dependency>
+        <!-- W1 按需补充：pdfbox、poi-ooxml、spring-web、mybatis-plus、spring-data-redis -->
+    </dependencies>
+</project>

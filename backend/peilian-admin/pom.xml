@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.peilian</groupId>
+        <artifactId>peilian-backend</artifactId>
+        <version>0.1.0-alpha.0</version>
+    </parent>
+    <artifactId>peilian-admin</artifactId>
+    <name>peilian-admin</name>
+    <description>管理后台接口聚合、审计日志、统计看板（仅编排，不直接写他域表）</description>
+    <dependencies>
+        <dependency>
+            <groupId>com.peilian</groupId>
+            <artifactId>peilian-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.peilian</groupId>
+            <artifactId>peilian-user</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.peilian</groupId>
+            <artifactId>peilian-ai</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.peilian</groupId>
+            <artifactId>peilian-resume</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.peilian</groupId>
+            <artifactId>peilian-interview</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.peilian</groupId>
+            <artifactId>peilian-community</artifactId>
+        </dependency>
+    </dependencies>
+</project>
