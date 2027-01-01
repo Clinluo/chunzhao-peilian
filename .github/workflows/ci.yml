@@ -32,6 +32,11 @@ jobs:
         working-directory: backend
         run: mvn -B -ntp test
 
+      - name: Diagnose Docker
+        run: |
+          echo "::notice::DOCKER=$(docker info --format '{{.ServerVersion}}' 2>&1)"
+          echo "::notice::SOCKET=$(ls -l /var/run/docker.sock 2>&1)"
+
       - name: Assert Testcontainers IT executed
         working-directory: backend/peilian-bootstrap/target/surefire-reports
         run: |
@@ -41,7 +46,9 @@ jobs:
           total = sum(int(ET.parse(f).getroot().get('tests', 0)) for f in files)
           skipped = sum(int(ET.parse(f).getroot().get('skipped', 0)) for f in files)
           print(f'Integration tests: {total}, skipped: {skipped}, classes: {len(files)}')
-          assert len(files) == 8 and total == 42 and skipped == 0, 'Testcontainers IT did not run in CI'
+          if not (len(files) == 8 and total == 42 and skipped == 0):
+              print(f'::error::Testcontainers IT not executed: classes={len(files)} tests={total} skipped={skipped}')
+              raise SystemExit(1)
           EOF
 
   frontend:
