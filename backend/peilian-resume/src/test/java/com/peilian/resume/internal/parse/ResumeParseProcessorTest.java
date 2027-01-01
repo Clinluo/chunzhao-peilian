@@ -8,6 +8,7 @@ import com.peilian.ai.api.AiScene;
 import com.peilian.ai.api.ChatCommand;
 import com.peilian.ai.api.ChatResult;
 import com.peilian.common.ErrorCode;
+import com.peilian.common.TraceIdHolder;
 import com.peilian.common.task.TaskQueue;
 import com.peilian.resume.internal.config.ResumeParseProperties;
 import com.peilian.resume.internal.entity.Resume;
@@ -30,6 +31,8 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -150,6 +153,10 @@ class ResumeParseProcessorTest {
         assertTrue(cmd.userPrompt().contains("138****5678"), "AI 输入应为脱敏文本");
         assertFalse(cmd.userPrompt().contains("13812345678"), "AI 输入不得含原始手机号");
         assertTrue(cmd.systemPrompt().contains("JSON"));
+        // Worker 线程无 MDC：处理器需兜底生成 traceId 并写入命令，处理结束后清理
+        assertNotNull(cmd.traceId(), "traceId 不得为 null，否则 llm_call_logs 插入失败");
+        assertFalse(cmd.traceId().isBlank(), "traceId 不得为空串");
+        assertNull(TraceIdHolder.current(), "处理结束后应清理自己设置的 traceId");
 
         verifyNoInteractions(taskQueue);
         verify(resumeMapper, never()).markFailed(any(), any(), any());

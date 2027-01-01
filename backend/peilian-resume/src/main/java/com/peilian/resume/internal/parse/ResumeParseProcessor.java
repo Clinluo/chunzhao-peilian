@@ -6,6 +6,7 @@ import com.peilian.ai.api.AiScene;
 import com.peilian.ai.api.ChatCommand;
 import com.peilian.ai.api.ChatResult;
 import com.peilian.common.MaskUtils;
+import com.peilian.common.TraceIdHolder;
 import com.peilian.common.task.TaskQueue;
 import com.peilian.resume.internal.config.ResumeParseProperties;
 import com.peilian.resume.internal.entity.Resume;
@@ -25,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * 简历解析核心处理器（docs/02 4.1、docs/06 第 4 节第 4-5 步）：
@@ -98,6 +100,23 @@ public class ResumeParseProcessor {
      */
     public ParseOutcome process(Long resumeId, int attempt) {
         Objects.requireNonNull(resumeId, "resumeId");
+        // Worker 线程无 HTTP 上下文（MDC 无 traceId）：为空时生成临时 traceId 并写入 MDC，
+        // 保证 llm_call_logs.trace_id（NOT NULL）与本次解析日志可关联；结束后仅清理自己设置的值。
+        String trace = TraceIdHolder.currentOrEmpty();
+        boolean ownsTrace = trace.isEmpty();
+        if (ownsTrace) {
+            TraceIdHolder.set(UUID.randomUUID().toString().replace("-", ""));
+        }
+        try {
+            return doProcess(resumeId, attempt);
+        } finally {
+            if (ownsTrace) {
+                TraceIdHolder.clear();
+            }
+        }
+    }
+
+    private ParseOutcome doProcess(Long resumeId, int attempt) {
         Resume resume = resumeMapper.selectById(resumeId);
         if (resume == null) {
             log.info("resume parse skipped: not found resumeId={}", resumeId);
@@ -149,8 +168,9 @@ public class ResumeParseProcessor {
 
     private String extractProfile(Resume resume, String maskedText) {
         String userPrompt = truncate(maskedText, properties.getAiMaxChars());
+        String traceId = TraceIdHolder.currentOrEmpty();
         ChatCommand command = new ChatCommand(AiScene.RESUME_PARSE, SYSTEM_PROMPT, userPrompt,
-                0.0, 1200, null, resume.getUserId(), null, null);
+                0.0, 1200, traceId, resume.getUserId(), null, null);
         ChatResult first = aiGateway.chat(command);
         try {
             return profileValidator.validateAndNormalize(first.content());
@@ -161,7 +181,7 @@ public class ResumeParseProcessor {
             String fixSystem = SYSTEM_PROMPT + "\n上一次输出不是合法档案 JSON（" + firstError.getMessage()
                     + "），本次必须只输出符合要求的 JSON。";
             ChatCommand fix = new ChatCommand(AiScene.RESUME_PARSE, fixSystem, userPrompt,
-                    0.0, 1200, null, resume.getUserId(), null, null);
+                    0.0, 1200, traceId, resume.getUserId(), null, null);
             ChatResult second = aiGateway.chat(fix);
             try {
                 return profileValidator.validateAndNormalize(second.content());

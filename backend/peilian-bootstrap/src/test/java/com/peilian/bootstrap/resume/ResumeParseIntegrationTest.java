@@ -156,6 +156,14 @@ class ResumeParseIntegrationTest extends TestcontainersSupport {
         assertTrue(maskedText.contains("j***@example.com"), maskedText);
         assertTrue(!maskedText.contains("13812345678"));
         assertTrue(!maskedText.contains("john@example.com"));
+
+        // AI 记账必须落库且 trace_id 非空：Worker 线程无 MDC，解析链路需自行兜底 traceId，
+        // 否则 llm_call_logs.trace_id（NOT NULL）插入失败被 CostLedger 静默吞掉（W2 遗留坑）
+        List<String> traces = jdbcTemplate.queryForList(
+                "SELECT trace_id FROM llm_call_logs WHERE user_id = ? AND scene = 'RESUME_PARSE'", String.class, userId);
+        assertEquals(1, traces.size(), "简历解析应有一条 AI 记账");
+        assertNotNull(traces.get(0));
+        assertTrue(!traces.get(0).isBlank(), "trace_id 不得为空串");
     }
 
     @Test
