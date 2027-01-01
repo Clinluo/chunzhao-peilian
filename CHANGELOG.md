@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Added
+- W2-01 题库与目标岗位：V3 迁移 5 张表（questions、question_vectors、interview_sessions、interview_turns、interview_reports，含 `ft_questions_text` ngram 全文索引）；管理端题目接口 `GET/POST/PUT /api/v1/admin/questions`、`GET /{id}`、`PATCH /{id}/status` 上下线、`POST /import` JSONL 导入（`{imported,failed,errors[{line,message}]}`，逐行容错、空行占行号、≤2000 行、60001 整批拒绝）；分类/难度白名单、tags 去重归一化、`rubricPoints` → `rubric_json`；种子题库 102 题（`deploy/seed/questions-v1.jsonl`，11 类；EASY 25/NORMAL 68/HARD 9），`scripts/gen_seed_questions_sql.py` 生成 `V8__seed_questions.sql` 入库，`scripts/import-questions.sh` 可走管理接口导入；目标岗位 `POST/GET/GET{id}/DELETE /api/v1/job-targets`（标题 2–80、JD 30–5000、归属 404、软删）。测试：新增 47（interview）+ 20（resume）单测与 6 个真实 MySQL 集成测试；Flyway 开启 `out-of-order`（v0.2.0 库已应用 V4/V6，补跑 V3/V8）
+
 ### Changed
 - docs：`docs/reports/W1-技术手册.md` 升级为**零基础详解版**（约 16550 行 / 1.2MB）：新增「第零部分 零基础预备篇」0.1~0.9 章（终端与文件、Java 语法上/下、Java 进阶、HTTP 与 REST、SQL 与 MySQL、Maven/IDEA/测试、Git/GitHub/CI、Linux/Docker/Nginx），每章含可运行最小示例、预期输出、报错翻译表、Q&A 与练习；29 章每章开头新增「零基础慢讲」（一句话说清 → 生活类比 → 不学它的后果 → 新词白话表 → 最小可运行示例 → 最容易卡住的 5 个 Q&A → 自检）；阅读方法与学习路线新增第零步与 D0 预备日
 - docs：`docs/reports/W1-技术手册.md` 重写为**代码详解版**（29 章 + 六部分 + 附录 A~F，约 9600 行）：每章按「技术定义 → 脱离项目的最小示例 → 项目真实源码逐行/逐块讲解 → 注解与 API 字典 → 常见坑 → 动手练」组织，覆盖 W1 全部注解、配置、SQL、Lua、前端构建与部署脚本；新增第六部分 12 个综合练习、自测题（概念 30 / 读代码 12 / 动手 8 / 面试表达 10）、故障排查速查表与面试检查清单

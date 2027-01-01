@@ -10,12 +10,16 @@
 |---|---|---|---|
 | V1 | `V1__user.sql` | users, user_quota | ✅ W1-03 |
 | V2 | `V2__resume.sql` | job_targets, resumes, resume_diagnoses | ✅ W1-03 |
-| V3 | `V3__interview.sql` | questions, question_vectors, interview_sessions, interview_turns, interview_reports | W2-01 |
+| V3 | `V3__interview.sql` | questions, question_vectors, interview_sessions, interview_turns, interview_reports | ✅ W2-01 |
 | V4 | `V4__ai.sql` | prompt_templates, llm_call_logs | ✅ W1-03（仅建表） |
 | V5 | `V5__community.sql` | posts, comments, post_likes, content_reports, moderation_records | W5 |
 | V6 | `V6__admin.sql` | audit_logs | ✅ W1-03 |
 | V7 | `V7__seed_prompts.sql` | 初始 Prompt（ACTIVE v1） | W3 |
-| V8 | `V8__seed_questions.sql` | 初始题库（脚本生成） | W2 |
+| V8 | `V8__seed_questions.sql` | 初始题库 102 题（由 `scripts/gen_seed_questions_sql.py` 从 `deploy/seed/questions-v1.jsonl` 生成） | ✅ W2-01 |
+
+> 乱序说明：v0.2.0 的库已应用 V4/V6，W2-01 才补上按规划编号的 V3、V8，因此 local/prod 均开启
+> `spring.flyway.out-of-order=true`（只补跑未应用的旧版本号脚本，已应用脚本的校验不受影响）。
+> 之后新增迁移请继续使用递增版本号（V9、V10…），不要修改已有脚本。
 
 ## 约束
 

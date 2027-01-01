@@ -29,15 +29,15 @@
 |---|---|---|---|---|
 | E2-S1 | 上传简历（校验、去重、存储、软删） | W1-06 | P0 | DONE |
 | E2-S2 | 异步解析为结构化档案（脱敏、重试、死信） | W1-07 | P0 | DONE（Mock 结构化抽取；真实模型在 W3 接入） |
-| E2-S3 | 目标岗位 CRUD | W2-05 | P0 | TODO |
+| E2-S3 | 目标岗位 CRUD | W2-05 | P0 | DONE（W2-01 提前完成：POST/GET/GET{id}/DELETE `/job-targets`，含归属 404 与软删） |
 | E2-S4 | 简历- JD 诊断（匹配分/缺失技能/5 条改写） | W2-05 | P0 | TODO |
 
 ## E3 题库与检索
 
 | ID | Story | 对应 WBS | 优先级 | 状态 |
 |---|---|---|---|---|
-| E3-S1 | 题库表 + 题目 CRUD + 上下线 | W2-01 | P0 | TODO |
-| E3-S2 | JSONL 批量导入与错误明细 | W2-01 | P1 | TODO |
+| E3-S1 | 题库表 + 题目 CRUD + 上下线 | W2-01 | P0 | DONE（V3 五表、`/admin/questions` CRUD + 上下线、JUnit 与真实 MySQL 集成测试） |
+| E3-S2 | JSONL 批量导入与错误明细 | W2-01 | P1 | DONE（multipart 导入，`{imported,failed,errors[{line,message}]}`；种子题库 102 题入 `deploy/seed/questions-v1.jsonl` 并由 V8 迁移入库） |
 | E3-S3 | 向量化 + 内存索引 + 全文检索 + RRF 混合检索 | W2-03 | P0 | TODO |
 | E3-S4 | 后台"重建索引" | W2-03 | P1 | TODO |
 
@@ -121,3 +121,5 @@
 - 2027-01-01：服务器为华为云 ECS 2C4G（北京四，`114.116.207.127`），部署于 `/opt/peilian`；暂无域名，先用 HTTP + IP，HTTPS 待域名就绪（E9-S1 保持 DOING）。
 - 2027-01-01：服务器 SSH 已加固（仅公钥登录、禁用密码、root 强密码存本机 `.secrets/`）。
 - 待定（W2 前）：主备 LLM 供应商选型与 API Key（计划 DeepSeek + 通义，W3-01 前确定即可）。
+- 2027-01-01（W2-01）：v0.2.0 线上库已应用 V4/V6，W2-01 按规划补 V3/V8 的编号小于 6，Flyway 开启 `out-of-order=true`（local/prod），已应用脚本校验不变。
+- 2027-01-01（W2-01）：题库初始 102 题（11 个分类；EASY 25 / NORMAL 68 / HARD 9）以 JSONL 为唯一数据源，`scripts/gen_seed_questions_sql.py` 生成 V8；管理端也支持同格式导入。**华为云服务器保持关机，W2 开发与测试均在本机完成，暂不需要开机。**

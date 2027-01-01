@@ -32,6 +32,8 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: false
     validate-on-migrate: true
+    # 同 local：v0.2.0 线上库已应用 V4/V6，v0.3.0 补跑的 V3（interview 5 张表）版本号小于 6，需允许乱序应用
+    out-of-order: true
     clean-disabled: true
 
 springdoc:

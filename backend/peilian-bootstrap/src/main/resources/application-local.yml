@@ -38,6 +38,9 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: false
     validate-on-migrate: true
+    # W1 已发布库先应用了 V4/V6，W2 才新增按规划编号的 V3__interview.sql：
+    # 允许「版本号小于已应用最大版本」的新脚本按序补跑（仅对尚未应用的版本生效，已应用脚本校验不变）
+    out-of-order: true
     clean-disabled: false
 
 peilian:
