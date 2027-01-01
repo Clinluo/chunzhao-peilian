@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- W2-02 AI 网关记账与 Prompt 注册表：`ChatCommand` 扩展 `sessionId`/`promptVersion`（记账用）；`PromptRegistry` 读 `prompt_templates` ACTIVE 版本（Caffeine 缓存 TTL 可配，`refresh()` 主动失效），`render(scene, vars)` 做 `{{var}}` 替换与缺失变量校验（缺变量 70003、无 ACTIVE 模板 70001，读空表不抛）；`CostLedger` 记账骨架写 `llm_call_logs`（成功与失败都落库，成本取供应商报告值或按价格表估算，DB 失败仅 WARN 不影响主流程，`peilian.ai.ledger-enabled` 可关）；`DefaultAiGateway` 对成功/拒绝/供应商异常三类路径全部记账（旁路保护）。测试：ai 单测 12→40，新增 5 个真实 MySQL 集成测试（记账落库字段、失败落库、Prompt 缓存/渲染/缺失变量）
 - W2-01 题库与目标岗位：V3 迁移 5 张表（questions、question_vectors、interview_sessions、interview_turns、interview_reports，含 `ft_questions_text` ngram 全文索引）；管理端题目接口 `GET/POST/PUT /api/v1/admin/questions`、`GET /{id}`、`PATCH /{id}/status` 上下线、`POST /import` JSONL 导入（`{imported,failed,errors[{line,message}]}`，逐行容错、空行占行号、≤2000 行、60001 整批拒绝）；分类/难度白名单、tags 去重归一化、`rubricPoints` → `rubric_json`；种子题库 102 题（`deploy/seed/questions-v1.jsonl`，11 类；EASY 25/NORMAL 68/HARD 9），`scripts/gen_seed_questions_sql.py` 生成 `V8__seed_questions.sql` 入库，`scripts/import-questions.sh` 可走管理接口导入；目标岗位 `POST/GET/GET{id}/DELETE /api/v1/job-targets`（标题 2–80、JD 30–5000、归属 404、软删）。测试：新增 47（interview）+ 20（resume）单测与 6 个真实 MySQL 集成测试；Flyway 开启 `out-of-order`（v0.2.0 库已应用 V4/V6，补跑 V3/V8）
 
 ### Changed

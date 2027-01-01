@@ -66,9 +66,9 @@
 
 | ID | Story | 对应 WBS | 优先级 | 状态 |
 |---|---|---|---|---|
-| E6-S1 | Provider SPI + Mock + 真实 OpenAI 兼容（同步/流式） | W2-02 / W3-01 | P0 | TODO |
+| E6-S1 | Provider SPI + Mock + 真实 OpenAI 兼容（同步/流式） | W2-02 / W3-01 | P0 | 半完成：SPI+Mock+记账 W2-02 ✅，真实 Provider W3-01 |
 | E6-S2 | 场景路由、主备降级、熔断、超时 | W3-02 | P0 | TODO |
-| E6-S3 | Prompt 版本注册/渲染/缓存 + 后管热更 | W2-02 / W5-03 | P0 | TODO |
+| E6-S3 | Prompt 版本注册/渲染/缓存 + 后管热更 | W2-02 / W5-03 | P0 | 半完成：读库渲染缓存 W2-02 ✅，后管热更 W5-03 |
 | E6-S4 | 成本记账、日预算/单场上限、降级标注 | W3-02 | P0 | TODO |
 | E6-S5 | 语义缓存与提示词压缩 | W4-04 | P1 | TODO |
 

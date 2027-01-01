@@ -150,7 +150,7 @@ public class ResumeParseProcessor {
     private String extractProfile(Resume resume, String maskedText) {
         String userPrompt = truncate(maskedText, properties.getAiMaxChars());
         ChatCommand command = new ChatCommand(AiScene.RESUME_PARSE, SYSTEM_PROMPT, userPrompt,
-                0.0, 1200, null, resume.getUserId());
+                0.0, 1200, null, resume.getUserId(), null, null);
         ChatResult first = aiGateway.chat(command);
         try {
             return profileValidator.validateAndNormalize(first.content());
@@ -161,7 +161,7 @@ public class ResumeParseProcessor {
             String fixSystem = SYSTEM_PROMPT + "\n上一次输出不是合法档案 JSON（" + firstError.getMessage()
                     + "），本次必须只输出符合要求的 JSON。";
             ChatCommand fix = new ChatCommand(AiScene.RESUME_PARSE, fixSystem, userPrompt,
-                    0.0, 1200, null, resume.getUserId());
+                    0.0, 1200, null, resume.getUserId(), null, null);
             ChatResult second = aiGateway.chat(fix);
             try {
                 return profileValidator.validateAndNormalize(second.content());
