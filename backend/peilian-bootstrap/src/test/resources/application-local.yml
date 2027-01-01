@@ -1,0 +1,78 @@
+# ============================================================
+# local profile（测试 classpath 覆盖版，shadow main resources 同名文件）
+#
+# 与 main/resources/application-local.yml 的唯一差异：
+#   peilian.resume.parse.enabled=false
+#
+# 原因：ResumeParseIntegrationTest 用独立上下文 + 手动 tick() 驱动解析链路；
+# 若默认上下文（AiLedger/QuestionBank/HybridRetrieval/InterviewSession 等 IT）
+# 的后台 @Scheduled ResumeParseWorker 仍在跑，它会与测试抢消费同一个 Redis Stream，
+# 且其 storage.root 指向默认目录而非测试临时目录，读不到上传文件会把简历误判为终态 FAILED。
+# 关闭后所有 IT 上下文都不再后台消费，解析链路完全由测试手动 tick 驱动，确定性可复现。
+# 本地 IDE 手动调试如需后台解析，在启动参数覆盖 -Dpeilian.resume.parse.enabled=true。
+#
+# 其余内容与 main 版本保持一致（修改 main 时同步这里）。
+# ============================================================
+spring:
+  config:
+    # 兼容从仓库根目录、backend/、backend/peilian-bootstrap/ 三种工作目录启动
+    import:
+      - optional:file:./.env[.properties]
+      - optional:file:../.env[.properties]
+      - optional:file:../../.env[.properties]
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3307}/${MYSQL_DATABASE:peilian}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: ${MYSQL_USER:peilian}
+    password: ${MYSQL_PASSWORD}
+    hikari:
+      pool-name: peilian-hikari
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 3000
+      validation-timeout: 2000
+      max-lifetime: 1740000
+
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: 2s
+      connect-timeout: 2s
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    # W1 已发布库先应用了 V4/V6，W2 才新增按规划编号的 V3__interview.sql：
+    # 允许「版本号小于已应用最大版本」的新脚本按序补跑（仅对尚未应用的版本生效，已应用脚本校验不变）
+    out-of-order: true
+    clean-disabled: false
+
+peilian:
+  ai:
+    mock-enabled: true
+  resume:
+    parse:
+      # 见文件头注释：IT 上下文全部关闭后台解析调度，避免跨上下文抢消费
+      enabled: false
+  storage:
+    root: ./data/resumes
+  quota:
+    interview-per-day: ${PEILIAN_QUOTA_INTERVIEW_PER_DAY:3}
+    resume-diag-per-day: ${PEILIAN_QUOTA_RESUME_DIAG_PER_DAY:5}
+
+logging:
+  level:
+    com.peilian: DEBUG
+
+# 本地便于排查依赖状态：health 输出 db/redis 明细
+management:
+  endpoint:
+    health:
+      show-details: always
+      show-components: always

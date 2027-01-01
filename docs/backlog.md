@@ -45,7 +45,7 @@
 
 | ID | Story | 对应 WBS | 优先级 | 状态 |
 |---|---|---|---|---|
-| E4-S1 | 创建会话 + 首题生成 + 进行中拦截 + 幂等 | W2-04 | P0 | TODO |
+| E4-S1 | 创建会话 + 首题生成 + 进行中拦截 + 幂等 | W2-04 | P0 | DONE（`POST /api/v1/interviews` + Idempotency-Key：幂等重放/10009 复用/40009 拦截（带 existingSessionId）/20029 配额/SessionStateMachine 乐观锁 40010；FirstQuestionGenerator 检索+Q_GEN，Mock 非 JSON 输出降级用检索 Top1；并发 5 次创建仅 1 成功（Redis 创建锁 + 事务回滚退配额）） |
 | E4-S2 | 提交回答 → 预建下一题 → 入队 | W3-03 | P0 | TODO |
 | E4-S3 | 流式生成 Worker + Redis Stream 缓冲 + SSE 回放/续传 | W3-03 | P0 | TODO |
 | E4-S4 | 追问策略（规则判定 + 深度上限 2） | W3-04 | P0 | TODO |
