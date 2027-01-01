@@ -51,7 +51,7 @@ jobs:
                 lines = [l for l in open('mvn-test.log', errors='replace') if '[ERROR]' in l][:10]
             for l in lines[:10]:
                 print(f'::error::{l[:400]}')
-            PY
+          PY
           fi
           exit "$status"
 
