@@ -91,8 +91,8 @@ cd frontend && npm install && npm run dev
 
 ```bash
 cd backend && JAVA_HOME=D:/app/jdk17 mvn verify
-# 459 个单测 + 42 个集成测试；有 Docker 时 Testcontainers 自动启动一次性 MySQL 8 / Redis 7
-# 无 Docker 的本机可直连本地中间件：PEILIAN_IT=true JAVA_HOME=D:/app/jdk17 mvn verify
+# 459 个单测 + 42 个集成测试；Testcontainers 自动启动一次性 MySQL 8 / Redis 7（无需预先启动 compose）
+# 无 Docker 时才回退直连本地中间件：PEILIAN_IT=true JAVA_HOME=D:/app/jdk17 mvn verify
 # 仅单跑某个 IT：mvn -pl peilian-bootstrap -am test -Dtest=ResumeParseIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false
 cd ../frontend && npm run build             # vue-tsc 类型检查 + vite build
 

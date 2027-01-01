@@ -32,54 +32,16 @@ jobs:
         working-directory: backend
         run: mvn -B -ntp test
 
-      - name: Report test failures
-        if: failure()
-        working-directory: backend
-        run: |
-          python3 - <<'EOF'
-          import glob, xml.etree.ElementTree as ET
-          n = 0
-          for f in sorted(glob.glob('*/target/surefire-reports/TEST-*.xml')):
-              r = ET.parse(f).getroot()
-              for el in list(r.findall('error')) + list(r.findall('failure')):
-                  print(f'::error::{f}: {(el.get("message") or "")[:200]}')
-                  for line in (el.text or '').splitlines()[:10]:
-                      print(f'::notice::STACK={line[:250]}')
-                  n += 1
-                  if n >= 3:
-                      raise SystemExit(0)
-          EOF
-
-      - name: Diagnose Docker
-        run: |
-          echo "::notice::DOCKER=$(docker info --format '{{.ServerVersion}}' 2>&1)"
-          echo "::notice::SOCKET=$(ls -l /var/run/docker.sock 2>&1)"
-
       - name: Assert Testcontainers IT executed
         working-directory: backend/peilian-bootstrap/target/surefire-reports
         run: |
           python3 - <<'EOF'
           import glob, xml.etree.ElementTree as ET
           files = sorted(glob.glob('TEST-*IntegrationTest.xml'))
-          roots = [ET.parse(f).getroot() for f in files]
-          total = sum(int(r.get('tests', 0)) for r in roots)
-          skipped = sum(int(r.get('skipped', 0)) for r in roots)
+          total = sum(int(ET.parse(f).getroot().get('tests', 0)) for f in files)
+          skipped = sum(int(ET.parse(f).getroot().get('skipped', 0)) for f in files)
           print(f'Integration tests: {total}, skipped: {skipped}, classes: {len(files)}')
-          if not (len(files) == 8 and total == 42 and skipped == 0):
-              print(f'::error::Testcontainers IT not executed: classes={len(files)} tests={total} skipped={skipped}')
-              for r in roots:
-                  for tag in ('system-out', 'system-err'):
-                      el = r.find(tag)
-                      if el is not None and el.text:
-                          lines = [l for l in el.text.splitlines()
-                                   if any(k in l for k in ('[IT-DIAG]', 'Could not find a valid Docker', 'Caused by:', 'ContainerLaunchException'))]
-                          for l in lines[:10]:
-                              print(f'::notice::IT_DIAG={l[:300]}')
-                          if lines:
-                              break
-                  if r.find('system-out') is not None and r.find('system-out').text and '[IT-DIAG]' in r.find('system-out').text:
-                      break
-              raise SystemExit(1)
+          assert len(files) == 8 and total == 42 and skipped == 0, 'Testcontainers IT did not run in CI'
           EOF
 
   frontend:

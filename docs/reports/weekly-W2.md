@@ -13,7 +13,7 @@
 - 无进度偏差；计划外收获是补齐 `commons-compress` 版本校准（Spring Boot BOM 1.24.0 覆盖 POI 5.4.1 所需 1.27.1，导致 DOCX 读写 `NoSuchMethod`）。
 - 坑 1：后台 `@Scheduled` Worker 在共享 Spring 上下文里与 IT 抢消费 Redis Stream。→ 新增 test shadow `application-local.yml` 关闭调度，异步链路由测试手动 `tick()` 驱动。
 - 坑 2：Worker 线程无 HTTP MDC，`llm_call_logs.trace_id` 为空触发 NOT NULL 失败。→ 无 MDC 时生成临时 traceId 并写入，finally 清理。
-- 坑 3：Windows Docker Desktop 命名管道被 CLI 兼容层拦截（Testcontainers 探测 400）。→ `DockerAvailableCondition` 双模式：有 Docker 跑 Testcontainers 一次性容器，无 Docker 且 `PEILIAN_IT=true` 回退本机 MySQL/Redis，两者均跳过条件缺位时自动跳过 IT。
+- 坑 3：Docker 29 拒绝旧 API 1.32，而 Spring Boot 3.5 BOM 钉住 Testcontainers 1.21.0，导致 CI 上 42 个 IT 静默跳过；ryuk 镜像又因国内网络拉不下来。→ 先于 BOM 导入 `testcontainers-bom:1.21.4`、surefire 配 `TESTCONTAINERS_RYUK_DISABLED=true`，CI 加 42 例/`skipped=0` 硬断言；`PEILIAN_IT=true` 保留为无 Docker 时的本机回退。
 - 坑 4：Vite dev 依赖预构建清理临时目录触发本机批量删除保护。→ 改用 `vite preview` 托管 `dist` 完成浏览器冒烟。
 
 ## 下周调整（W3 → `v0.4.0`）
