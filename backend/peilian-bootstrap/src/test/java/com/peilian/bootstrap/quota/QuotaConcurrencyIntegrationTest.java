@@ -1,5 +1,8 @@
 package com.peilian.bootstrap.quota;
 
+import com.peilian.bootstrap.support.DockerAvailableCondition;
+import com.peilian.bootstrap.support.TestcontainersSupport;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.peilian.common.BizException;
 import com.peilian.common.ErrorCode;
 import com.peilian.user.api.QuotaService;
@@ -8,7 +11,6 @@ import com.peilian.user.api.QuotaType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,14 +37,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 配额并发验收（W1-05）：真实 MySQL + Redis 下 10 线程并发扣 3 额度，仅 3 次成功。
  *
- * <p>依赖本机 docker compose 的 MySQL(3307)/Redis(6379) 与根目录 .env，
- * 默认 {@code mvn test} 跳过；手动执行：
- * <pre>PEILIAN_IT=true mvn -pl peilian-bootstrap -am test -Dtest=QuotaConcurrencyIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false</pre>
+ * <p>由 Testcontainers 单例 MySQL 8 + Redis 7 提供隔离环境，{@code mvn verify} 默认执行；
+ * 仅单跑本类：{@code mvn -pl peilian-bootstrap -am test -Dtest=QuotaConcurrencyIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false}
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("local")
-@EnabledIfEnvironmentVariable(named = "PEILIAN_IT", matches = "true")
-class QuotaConcurrencyIntegrationTest {
+@ExtendWith(DockerAvailableCondition.class)
+class QuotaConcurrencyIntegrationTest extends TestcontainersSupport {
 
     private static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
 

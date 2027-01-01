@@ -95,6 +95,12 @@
                 <artifactId>poi-ooxml</artifactId>
                 <version>${poi.version}</version>
             </dependency>
+            <!-- POI 5.4.1 依赖 commons-compress 1.27.1；Spring Boot 3.5 BOM 钉在 1.24.0 会导致 DOCX 读写 NoSuchMethod -->
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-compress</artifactId>
+                <version>1.27.1</version>
+            </dependency>
 
             <!-- 内部模块：统一版本，业务模块无需重复写 version -->
             <dependency>

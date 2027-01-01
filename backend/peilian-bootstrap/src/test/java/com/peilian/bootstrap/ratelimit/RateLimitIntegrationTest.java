@@ -1,11 +1,13 @@
 package com.peilian.bootstrap.ratelimit;
 
+import com.peilian.bootstrap.support.DockerAvailableCondition;
+import com.peilian.bootstrap.support.TestcontainersSupport;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.peilian.user.api.RateLimitScene;
 import com.peilian.user.internal.ratelimit.RateLimiter;
 import com.peilian.user.internal.ratelimit.RateLimiter.RateLimitResult;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -34,13 +36,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 窗口滑出后恢复、用户隔离与并发不超发。
  *
  * <p>窗口参数用 {@code @DynamicPropertySource} 压缩为 2 秒，避免真实 60 秒窗口拖慢测试。
- * 默认 {@code mvn test} 跳过；手动执行：
- * <pre>PEILIAN_IT=true mvn -pl peilian-bootstrap -am test -Dtest=RateLimitIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false</pre>
+ * <p>由 Testcontainers 单例 MySQL 8 + Redis 7 提供隔离环境，{@code mvn verify} 默认执行；
+ * 仅单跑本类：{@code mvn -pl peilian-bootstrap -am test -Dtest=RateLimitIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false}
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("local")
-@EnabledIfEnvironmentVariable(named = "PEILIAN_IT", matches = "true")
-class RateLimitIntegrationTest {
+@ExtendWith(DockerAvailableCondition.class)
+class RateLimitIntegrationTest extends TestcontainersSupport {
 
     @Autowired
     private RateLimiter rateLimiter;

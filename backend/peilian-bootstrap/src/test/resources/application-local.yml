@@ -1,6 +1,10 @@
 # ============================================================
 # local profile（测试 classpath 覆盖版，shadow main resources 同名文件）
 #
+# W2-08 起 IT 由 TestcontainersSupport 接管（Docker 可用时 @DynamicPropertySource
+# 覆盖 datasource/redis 为一次性 MySQL 8 + Redis 7 容器；无 Docker 且 PEILIAN_IT=true
+# 时回退到下列本机 MySQL/Redis 配置）。因此本文件不再要求容器运行或 .env 存在。
+#
 # 与 main/resources/application-local.yml 的差异：
 #   peilian.resume.parse.enabled=false
 #   peilian.resume.diag.enabled=false   （W2-05 同理）

@@ -99,6 +99,22 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 集成测试：Testcontainers 托管 MySQL 8 / Redis 7，纳入 mvn verify 与 CI -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>mysql</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- 后续按需补充：jjwt（W1-04 鉴权）、resilience4j（W3 AI 网关）、pdfbox/poi（W1-06 简历解析） -->
     </dependencies>
 

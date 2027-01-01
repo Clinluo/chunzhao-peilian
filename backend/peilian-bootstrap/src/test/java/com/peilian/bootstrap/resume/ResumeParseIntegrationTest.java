@@ -1,5 +1,8 @@
 package com.peilian.bootstrap.resume;
 
+import com.peilian.bootstrap.support.DockerAvailableCondition;
+import com.peilian.bootstrap.support.TestcontainersSupport;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.peilian.ai.internal.config.AiProperties;
@@ -21,7 +24,6 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.connection.stream.Consumer;
@@ -60,12 +62,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 重试耗尽写死信并置 FAILED、模拟 Worker 崩溃后 XCLAIM 接管 pending、PENDING 超时补偿重投。
  * 测试关闭定时调度，手动调用 {@link ResumeParseWorker#tick()} 驱动，保证确定性。
  *
- * <p>依赖本机 docker compose 的 MySQL(3307)/Redis(6379) 与根目录 .env，默认 {@code mvn test} 跳过；手动执行：
- * <pre>PEILIAN_IT=true mvn -pl peilian-bootstrap -am test -Dtest=ResumeParseIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false</pre>
+ * <p>由 Testcontainers 单例 MySQL 8 + Redis 7 提供隔离环境，{@code mvn verify} 默认执行；
+ * 仅单跑本类：{@code mvn -pl peilian-bootstrap -am test -Dtest=ResumeParseIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false}
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("local")
-@EnabledIfEnvironmentVariable(named = "PEILIAN_IT", matches = "true")
+@ExtendWith(DockerAvailableCondition.class)
 @TestPropertySource(properties = {
         "peilian.resume.parse.enabled=false",
         "peilian.resume.parse.backoff=200ms,200ms,200ms",
@@ -74,7 +76,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         "peilian.resume.parse.compensate-after-ms=1000",
         "peilian.resume.parse.compensate-interval-ms=0"
 })
-class ResumeParseIntegrationTest {
+class ResumeParseIntegrationTest extends TestcontainersSupport {
 
     private static final Path STORAGE_ROOT = createTempDir();
 

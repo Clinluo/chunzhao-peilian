@@ -1,5 +1,8 @@
 package com.peilian.bootstrap.interview;
 
+import com.peilian.bootstrap.support.DockerAvailableCondition;
+import com.peilian.bootstrap.support.TestcontainersSupport;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.peilian.common.BizException;
@@ -20,7 +23,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -43,13 +45,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * W2-01 集成测试（真实 MySQL）：V3 迁移 5 张表、题库 JSONL 导入 100 题与错误行明细、
  * 题目 CRUD/上下线/分页筛选、全文索引可用、目标岗位 CRUD 与归属校验。
  *
- * <p>默认 {@code mvn test} 跳过；手动执行：
- * <pre>PEILIAN_IT=true mvn -pl peilian-bootstrap -am test -Dtest=QuestionBankIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false</pre>
+ * <p>由 Testcontainers 单例 MySQL 8 + Redis 7 提供隔离环境，{@code mvn verify} 默认执行；
+ * 仅单跑本类：{@code mvn -pl peilian-bootstrap -am test -Dtest=QuestionBankIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false}
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("local")
-@EnabledIfEnvironmentVariable(named = "PEILIAN_IT", matches = "true")
-class QuestionBankIntegrationTest {
+@ExtendWith(DockerAvailableCondition.class)
+class QuestionBankIntegrationTest extends TestcontainersSupport {
 
     private static final String STEM_PREFIX = "IT-W2-01-";
 

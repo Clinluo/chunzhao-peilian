@@ -1,5 +1,8 @@
 package com.peilian.bootstrap.interview;
 
+import com.peilian.bootstrap.support.DockerAvailableCondition;
+import com.peilian.bootstrap.support.TestcontainersSupport;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.peilian.common.BizException;
 import com.peilian.common.ErrorCode;
 import com.peilian.interview.internal.dto.CreateOutcome;
@@ -11,7 +14,6 @@ import com.peilian.interview.internal.model.InterviewStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -38,13 +40,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * W2-04 集成测试（真实 MySQL + Redis）：创建会话出首题（Mock 降级链路）、进行中 40009 拦截、
  * 幂等重放/同 key 不同请求体 409、并发 5 次创建仅 1 个成功、状态机乐观锁冲突 40010。
  *
- * <p>默认 {@code mvn test} 跳过；手动执行：
- * <pre>PEILIAN_IT=true mvn -pl peilian-bootstrap -am test -Dtest=InterviewSessionIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false</pre>
+ * <p>由 Testcontainers 单例 MySQL 8 + Redis 7 提供隔离环境，{@code mvn verify} 默认执行；
+ * 仅单跑本类：{@code mvn -pl peilian-bootstrap -am test -Dtest=InterviewSessionIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false}
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("local")
-@EnabledIfEnvironmentVariable(named = "PEILIAN_IT", matches = "true")
-class InterviewSessionIntegrationTest {
+@ExtendWith(DockerAvailableCondition.class)
+class InterviewSessionIntegrationTest extends TestcontainersSupport {
 
     @Autowired
     private InterviewSessionService sessionService;

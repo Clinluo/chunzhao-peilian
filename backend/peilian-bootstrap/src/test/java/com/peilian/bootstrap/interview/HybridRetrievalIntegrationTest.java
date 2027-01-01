@@ -1,5 +1,8 @@
 package com.peilian.bootstrap.interview;
 
+import com.peilian.bootstrap.support.DockerAvailableCondition;
+import com.peilian.bootstrap.support.TestcontainersSupport;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.peilian.interview.internal.dto.QuestionCreatedResponse;
 import com.peilian.interview.internal.dto.QuestionStatusResponse;
 import com.peilian.interview.internal.dto.QuestionUpsertRequest;
@@ -9,7 +12,6 @@ import com.peilian.interview.internal.service.QuestionService;
 import com.peilian.interview.internal.vector.VectorIndexService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -25,13 +27,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * W2-03 集成测试（真实 MySQL）：混合检索 20 条用例 Top3 命中 ≥ 15（验收标准）、
  * reindex 全量重建与 question_vectors 落库一致、题目创建/下线后向量索引增量同步。
  *
- * <p>默认 {@code mvn test} 跳过；手动执行：
- * <pre>PEILIAN_IT=true mvn -pl peilian-bootstrap -am test -Dtest=HybridRetrievalIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false</pre>
+ * <p>由 Testcontainers 单例 MySQL 8 + Redis 7 提供隔离环境，{@code mvn verify} 默认执行；
+ * 仅单跑本类：{@code mvn -pl peilian-bootstrap -am test -Dtest=HybridRetrievalIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false}
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("local")
-@EnabledIfEnvironmentVariable(named = "PEILIAN_IT", matches = "true")
-class HybridRetrievalIntegrationTest {
+@ExtendWith(DockerAvailableCondition.class)
+class HybridRetrievalIntegrationTest extends TestcontainersSupport {
 
     private static final String STEM_PREFIX = "IT-W2-03-";
 

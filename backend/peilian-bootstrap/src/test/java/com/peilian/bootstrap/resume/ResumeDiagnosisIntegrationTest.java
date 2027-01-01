@@ -1,5 +1,8 @@
 package com.peilian.bootstrap.resume;
 
+import com.peilian.bootstrap.support.DockerAvailableCondition;
+import com.peilian.bootstrap.support.TestcontainersSupport;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.peilian.common.BizException;
 import com.peilian.common.ErrorCode;
 import com.peilian.resume.internal.dto.DiagnosisCreateResponse;
@@ -11,7 +14,6 @@ import com.peilian.user.api.QuotaType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -33,13 +35,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 与 AI 记账）、幂等重放、同 key 不同请求体 409、配额 20029、越权 404、未解析 409、岗位被删后
  * 处理置 FAILED。
  *
- * <p>默认 {@code mvn test} 跳过；手动执行：
- * <pre>PEILIAN_IT=true mvn -pl peilian-bootstrap -am test -Dtest=ResumeDiagnosisIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false</pre>
+ * <p>由 Testcontainers 单例 MySQL 8 + Redis 7 提供隔离环境，{@code mvn verify} 默认执行；
+ * 仅单跑本类：{@code mvn -pl peilian-bootstrap -am test -Dtest=ResumeDiagnosisIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false}
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("local")
-@EnabledIfEnvironmentVariable(named = "PEILIAN_IT", matches = "true")
-class ResumeDiagnosisIntegrationTest {
+@ExtendWith(DockerAvailableCondition.class)
+class ResumeDiagnosisIntegrationTest extends TestcontainersSupport {
 
     @Autowired
     private ResumeDiagnosisService diagnosisService;
