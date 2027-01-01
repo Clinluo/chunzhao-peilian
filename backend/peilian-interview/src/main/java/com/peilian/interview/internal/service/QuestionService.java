@@ -19,8 +19,11 @@ import com.peilian.interview.internal.entity.Question;
 import com.peilian.interview.internal.mapper.QuestionMapper;
 import com.peilian.interview.internal.model.Difficulty;
 import com.peilian.interview.internal.model.QuestionCategory;
+import com.peilian.interview.internal.vector.QuestionVectorEvent;
+import com.peilian.interview.internal.vector.VectorIndexService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -31,7 +34,8 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 题库管理（W2-01，docs/06 第 5 节步骤 3）：题目 CRUD、上下线、JSONL 批量导入。
+ * 题库管理（W2-01 CRUD/导入；W2-03 增加向量索引事件发布）：题目 CRUD、上下线、JSONL 批量导入。
+ * 写操作后发布 {@link QuestionVectorEvent}，由 VectorIndexService 增量同步内存向量索引。
  *
  * <p>校验口径（REST 接口与 JSONL 导入共用同一套 {@link #validate}）：
  * <ul>
@@ -63,10 +67,18 @@ public class QuestionService {
 
     private final QuestionMapper questionMapper;
     private final ObjectMapper objectMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public QuestionService(QuestionMapper questionMapper, ObjectMapper objectMapper) {
+    public QuestionService(QuestionMapper questionMapper, ObjectMapper objectMapper,
+                           ApplicationEventPublisher eventPublisher) {
         this.questionMapper = Objects.requireNonNull(questionMapper, "questionMapper");
         this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper");
+        this.eventPublisher = Objects.requireNonNull(eventPublisher, "eventPublisher");
+    }
+
+    private void publishVectorUpsert(Question entity) {
+        eventPublisher.publishEvent(QuestionVectorEvent.upsert(entity.getId(),
+                VectorIndexService.embeddingText(entity), entity.getCategory(), entity.getDifficulty()));
     }
 
     // ---------- 查询 ----------
@@ -142,6 +154,7 @@ public class QuestionService {
         entity.setSource(Question.SOURCE_ADMIN);
         entity.setStatus(Question.STATUS_ONLINE);
         questionMapper.insert(entity);
+        publishVectorUpsert(entity);
         log.info("question created id={} category={} difficulty={}", entity.getId(),
                 validated.category(), validated.difficulty());
         return new QuestionCreatedResponse(entity.getId());
@@ -160,9 +173,10 @@ public class QuestionService {
         patch.setId(id);
         apply(patch, validated);
         questionMapper.updateById(patch);
+        Question fresh = questionMapper.selectById(id);
+        publishVectorUpsert(fresh == null ? existing : fresh);
         log.info("question updated id={} category={} difficulty={}", id,
                 validated.category(), validated.difficulty());
-        Question fresh = questionMapper.selectById(id);
         return toDetail(fresh == null ? existing : fresh);
     }
 
@@ -180,6 +194,11 @@ public class QuestionService {
         patch.setId(id);
         patch.setStatus(status);
         questionMapper.updateById(patch);
+        if (status == Question.STATUS_ONLINE) {
+            publishVectorUpsert(existing);
+        } else {
+            eventPublisher.publishEvent(QuestionVectorEvent.remove(id));
+        }
         log.info("question status changed id={} status={}", id, status);
         return new QuestionStatusResponse(id, status);
     }
@@ -234,6 +253,7 @@ public class QuestionService {
                 entity.setSource(Question.SOURCE_IMPORT);
                 entity.setStatus(Question.STATUS_ONLINE);
                 questionMapper.insert(entity);
+                publishVectorUpsert(entity);
                 imported++;
             } catch (JsonProcessingException e) {
                 errors.add(new ImportError(lineNo, "JSON 解析失败: " + abbreviate(rootMessage(e), MAX_ERROR_MESSAGE)));

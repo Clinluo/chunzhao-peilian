@@ -61,17 +61,19 @@ class QuestionAdminControllerTest {
 
     private MockMvc mockMvc;
     private QuestionService questionService;
+    private com.peilian.interview.internal.vector.VectorIndexService vectorIndexService;
 
     @BeforeEach
     void setUp() {
         questionService = mock(QuestionService.class);
+        vectorIndexService = mock(com.peilian.interview.internal.vector.VectorIndexService.class);
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
         ObjectMapper objectMapper = Jackson2ObjectMapperBuilder.json()
                 .serializationInclusion(JsonInclude.Include.NON_NULL)
                 .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
                 .build();
-        mockMvc = MockMvcBuilders.standaloneSetup(new QuestionAdminController(questionService))
+        mockMvc = MockMvcBuilders.standaloneSetup(new QuestionAdminController(questionService, vectorIndexService))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setValidator(validator)
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
@@ -83,6 +85,23 @@ class QuestionAdminControllerTest {
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext();
+    }
+
+    // ---------- reindex（W2-03） ----------
+
+    @Test
+    void reindexReturnsResult() throws Exception {
+        when(vectorIndexService.reindexAll()).thenReturn(
+                new com.peilian.interview.internal.vector.VectorIndexService.ReindexResult(102, 0, 55L, "mock-char-ngram-v1", 128));
+
+        mockMvc.perform(post("/api/v1/admin/questions/reindex"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(0))
+                .andExpect(jsonPath("$.data.indexed").value(102))
+                .andExpect(jsonPath("$.data.failed").value(0))
+                .andExpect(jsonPath("$.data.tookMs").value(55))
+                .andExpect(jsonPath("$.data.model").value("mock-char-ngram-v1"))
+                .andExpect(jsonPath("$.data.dim").value(128));
     }
 
     private static void authenticateAs(CurrentUser user) {

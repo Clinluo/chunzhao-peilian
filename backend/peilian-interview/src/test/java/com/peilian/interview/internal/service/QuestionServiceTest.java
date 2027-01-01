@@ -63,7 +63,9 @@ class QuestionServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new QuestionService(questionMapper, new ObjectMapper());
+        service = new QuestionService(questionMapper, new ObjectMapper(), event -> {
+            // 单测不启动 Spring：no-op 发布器（事件消费者 VectorIndexService 在 IT 中验证）
+        });
     }
 
     // ---------- create ----------

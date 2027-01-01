@@ -7,11 +7,13 @@ import com.peilian.common.PageResult;
 import com.peilian.interview.internal.dto.QuestionCreatedResponse;
 import com.peilian.interview.internal.dto.QuestionDetailResponse;
 import com.peilian.interview.internal.dto.QuestionImportResult;
+import com.peilian.interview.internal.dto.QuestionReindexResult;
 import com.peilian.interview.internal.dto.QuestionStatusRequest;
 import com.peilian.interview.internal.dto.QuestionStatusResponse;
 import com.peilian.interview.internal.dto.QuestionSummaryResponse;
 import com.peilian.interview.internal.dto.QuestionUpsertRequest;
 import com.peilian.interview.internal.service.QuestionService;
+import com.peilian.interview.internal.vector.VectorIndexService;
 import com.peilian.user.api.CurrentUser;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -47,9 +49,11 @@ import java.nio.charset.StandardCharsets;
 public class QuestionAdminController {
 
     private final QuestionService questionService;
+    private final VectorIndexService vectorIndexService;
 
-    public QuestionAdminController(QuestionService questionService) {
+    public QuestionAdminController(QuestionService questionService, VectorIndexService vectorIndexService) {
         this.questionService = questionService;
+        this.vectorIndexService = vectorIndexService;
     }
 
     @GetMapping
@@ -115,6 +119,13 @@ public class QuestionAdminController {
             throw new BizException(ErrorCode.IMPORT_FORMAT_ERROR, "读取导入文件失败");
         }
         return ApiResponse.ok(questionService.importJsonl(content));
+    }
+
+    /** 全量重建向量索引（换 embedding 模型、大量导入或索引异常后手动触发）。 */
+    @PostMapping("/reindex")
+    public ApiResponse<QuestionReindexResult> reindex(@AuthenticationPrincipal CurrentUser currentUser) {
+        requireAdmin(currentUser);
+        return ApiResponse.ok(QuestionReindexResult.of(vectorIndexService.reindexAll()));
     }
 
     private static void requireAdmin(CurrentUser currentUser) {
