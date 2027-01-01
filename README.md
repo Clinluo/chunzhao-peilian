@@ -4,7 +4,7 @@
 
 面向 Java 后端校招的 AI 模拟面试与求职备战平台：上传简历 → 粘贴 JD → 模拟面试（流式追问）→ 可解释的评估报告 → 面经社区与学习计划。
 
-> 当前版本：`v0.3.0`（2027-01-01）—— W1+W2 完成：认证鉴权、配额与接口限流、简历上传/解析/JD 诊断、102 题题库与混合检索、面试会话状态机与首题生成、前端登录/注册/简历页，42 个集成测试由 Testcontainers 纳入 `mvn verify` 与 CI；线上仍运行 `v0.2.0`（http://114.116.207.127/），待服务器开机后发布 `v0.3.0`
+> 当前版本：`v0.3.1`（2027-01-02）—— 在 `v0.3.0` 基础上修复简历解析链路的 AI 记账缺失（`traceId` 兜底），并补上 W2 技术手册与工作文档；W1+W2 能力：认证鉴权、配额与接口限流、简历上传/解析/JD 诊断、102 题题库与混合检索、面试会话状态机与首题生成、前端登录/注册/简历页，42 个集成测试由 Testcontainers 纳入 `mvn verify` 与 CI；线上仍运行 `v0.2.0`（http://114.116.207.127/），待服务器开机后发布 `v0.3.1`
 > 开发起点：2027-01-01，目标 `v1.0.0`：2027-02-11（春招正式批前）
 
 ## 为什么做这个项目
@@ -91,13 +91,13 @@ cd frontend && npm install && npm run dev
 
 ```bash
 cd backend && JAVA_HOME=D:/app/jdk17 mvn verify
-# 459 个单测 + 42 个集成测试；Testcontainers 自动启动一次性 MySQL 8 / Redis 7（无需预先启动 compose）
+# 472 个单测 + 42 个集成测试（共 514）；Testcontainers 自动启动一次性 MySQL 8 / Redis 7（无需预先启动 compose）
 # 无 Docker 时才回退直连本地中间件：PEILIAN_IT=true JAVA_HOME=D:/app/jdk17 mvn verify
 # 仅单跑某个 IT：mvn -pl peilian-bootstrap -am test -Dtest=ResumeParseIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false
 cd ../frontend && npm run build             # vue-tsc 类型检查 + vite build
 
 # 生产部署（本机构建镜像并上传服务器，详见 docs/09 第 3 节）
-DEPLOY_HOST=<服务器公网IP> bash deploy/scripts/release.sh v0.3.0
+DEPLOY_HOST=<服务器公网IP> bash deploy/scripts/release.sh v0.3.1
 ```
 
 CI 由 GitHub Actions 执行后端 `mvn -B -ntp test`（Linux runner 下含 Testcontainers 集成测试）与前端构建（`.github/workflows/ci.yml`）。
@@ -106,7 +106,7 @@ CI 由 GitHub Actions 执行后端 `mvn -B -ntp test`（Linux runner 下含 Test
 
 - 主干 `main` 始终可构建、可部署；功能在 `feat/<scope>-<desc>` 短分支开发，通过 PR 自查后 squash 合并。
 - 提交信息遵循 Conventional Commits，scope 取值见 [docs/07](docs/07-工程规范与版本管理.md)。
-- 版本号遵循 SemVer，里程碑打 tag：`v0.1.0-alpha.0`（脚手架）→ `v0.2.0`（W1 认证与简历解析）→ `v0.3.0`（W2 题库检索与出首题）→ `v1.0.0`（内测完成）。
+- 版本号遵循 SemVer，里程碑打 tag：`v0.1.0-alpha.0`（脚手架）→ `v0.2.0`（W1 认证与简历解析）→ `v0.3.0`（W2 题库检索与出首题）→ `v0.3.1`（W2 回归修复补丁：记账 traceId 兜底）→ `v1.0.0`（内测完成）。
 
 ## 变更记录
 

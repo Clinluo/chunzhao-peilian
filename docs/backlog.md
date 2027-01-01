@@ -1,7 +1,7 @@
 # Backlog（Epic / Story）
 
 > 状态：`TODO` 未开始 · `DOING` 进行中 · `DONE` 完成 · `CUT` 本期不做（顺延 Post-v1）。每周五更新。
-> 「对应 WBS」见 [05-开发计划与排期.md](05-开发计划与排期.md)。当前版本：`v0.3.0`（2027-01-01，W2 完成；线上仍运行 `v0.2.0`，待服务器开机后发布）。
+> 「对应 WBS」见 [05-开发计划与排期.md](05-开发计划与排期.md)。当前版本：`v0.3.1`（2027-01-02，W2 补丁：简历解析记账 traceId 修复 + W2 文档；线上仍运行 `v0.2.0`，待服务器开机后发布 `v0.3.1`）。
 
 ## E0 工程基础与规范
 
@@ -125,3 +125,4 @@
 - 2027-01-01（W2-01）：题库初始 102 题（11 个分类；EASY 25 / NORMAL 68 / HARD 9）以 JSONL 为唯一数据源，`scripts/gen_seed_questions_sql.py` 生成 V8；管理端也支持同格式导入。**华为云服务器保持关机，W2 开发与测试均在本机完成，暂不需要开机。**
 - 2027-01-01（W2-08）：W2 全部完成并打附注 tag `v0.3.0`（459 单测 + 42 IT 全绿、CI 双流水线绿）；周复盘见 `docs/reports/weekly-W2.md`，逐项记录见 `docs/reports/W2-工作文档.md`。Testcontainers 纳入 `mvn verify`/CI，双模式兼容本机 `PEILIAN_IT=true`。
 - 2027-01-01（W2-08）：`v0.3.0` 尚未上线，服务器开机后执行 `DEPLOY_HOST=114.116.207.127 SKIP_BUILD=1 bash deploy/scripts/release.sh v0.3.0` 发布（若本机未构建过该 tag 镜像则去掉 `SKIP_BUILD=1`）。
+- 2027-01-02（W2-09）：回归复测发现并修复简历解析链路 AI 记账静默失败（Worker 线程无 MDC 导致 `trace_id` 为 null，`llm_call_logs` 被旁路保护吞掉），提交 `20764c5`；重写 W2 工作文档并新增 W2 技术手册（`8ea4599`）；打补丁 tag `v0.3.1` 作为发布候选。发布命令改为 `DEPLOY_HOST=114.116.207.127 bash deploy/scripts/release.sh v0.3.1`（替代 `v0.3.0`，含记账修复）。

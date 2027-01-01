@@ -2,6 +2,15 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.3.1] - 2027-01-02
+
+### Fixed
+- W2-09 简历解析链路 AI 记账静默失败（`20764c5`）：`ResumeParseProcessor` 在 Worker 线程（无 HTTP 请求上下文、无 MDC）构造 `ChatCommand` 时 `traceId` 为 `null`，导致 `llm_call_logs.trace_id` 违反非空约束，而 `CostLedger` 的旁路保护只打 WARN——记账整行丢失却不影响主流程，单测/IT 也因未断言该表而漏检。修复：`process()` 入口用 `TraceIdHolder.currentOrEmpty()` 判空，为空时生成 UUID 写入 MDC 并以 `ownsTrace` 标记归属、`finally` 只清理自建 traceId（避免清理调用方上下文）；`extractProfile` 的首次调用与修复重试两处 `ChatCommand` 均显式传入 traceId。测试：`ResumeParseProcessorTest` 断言 `cmd.traceId()` 非空且处理后 MDC 已清空，`ResumeParseIntegrationTest` 断言 `llm_call_logs` 落 1 条 `RESUME_PARSE` 且 `trace_id` 非空；全量 514 用例（472 单测 + 42 IT）全绿、surefire 中该告警 0 条
+
+### Changed
+- docs：新建 `docs/reports/W2-技术手册.md`（零基础详解版，五部分 30 章 + 附录 A~F + 综合实战与自测：检索/向量/RRF、AI 网关记账、幂等/锁/状态机/首题、诊断异步链路、限流、跨模块契约、Vue3 前端、Testcontainers 与 CI 硬断言，每章含「零基础慢讲 → 源码逐段讲解 → 注解/API 字典 → 常见坑 → 动手练」）；重写 `docs/reports/W2-工作文档.md`（按 W1 体例：阶段总览 → W2-01~W2-09 分步五段式 → 端到端验收证据 → 问题与修复记录 → 遗留与下一步 → 复现命令 → 文档索引）；README 版本与测试口径同步（472 单测 + 42 IT）
+- 发布：补丁 tag `v0.3.1` 打在包含记账修复与 W2 文档的提交上，替代不含 `20764c5` 的 `v0.3.0` 作为发布候选；线上仍为 `v0.2.0`，待服务器开机后按 `release.sh v0.3.1` 发布
+
 ## [0.3.0] - 2027-01-01
 
 ### Added
