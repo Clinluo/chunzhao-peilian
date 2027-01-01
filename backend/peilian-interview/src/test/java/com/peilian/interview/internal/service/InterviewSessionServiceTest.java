@@ -9,7 +9,7 @@ import com.peilian.interview.internal.dto.InterviewCreateRequest;
 import com.peilian.interview.internal.dto.SessionCreatedResponse;
 import com.peilian.interview.internal.entity.InterviewSession;
 import com.peilian.interview.internal.entity.InterviewTurn;
-import com.peilian.interview.internal.idempotency.IdempotencyService;
+import com.peilian.common.idempotency.IdempotencyService;
 import com.peilian.interview.internal.mapper.InterviewSessionMapper;
 import com.peilian.interview.internal.mapper.InterviewTurnMapper;
 import com.peilian.interview.internal.model.Difficulty;

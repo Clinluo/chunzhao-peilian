@@ -1,15 +1,16 @@
 # ============================================================
 # local profile（测试 classpath 覆盖版，shadow main resources 同名文件）
 #
-# 与 main/resources/application-local.yml 的唯一差异：
+# 与 main/resources/application-local.yml 的差异：
 #   peilian.resume.parse.enabled=false
+#   peilian.resume.diag.enabled=false   （W2-05 同理）
 #
-# 原因：ResumeParseIntegrationTest 用独立上下文 + 手动 tick() 驱动解析链路；
-# 若默认上下文（AiLedger/QuestionBank/HybridRetrieval/InterviewSession 等 IT）
-# 的后台 @Scheduled ResumeParseWorker 仍在跑，它会与测试抢消费同一个 Redis Stream，
+# 原因：ResumeParseIntegrationTest / ResumeDiagnosisIntegrationTest 用独立上下文 + 手动 tick() 驱动
+# 异步链路；若默认上下文（AiLedger/QuestionBank/HybridRetrieval/InterviewSession 等 IT）
+# 的后台 @Scheduled Worker 仍在跑，它会与测试抢消费同一个 Redis Stream，
 # 且其 storage.root 指向默认目录而非测试临时目录，读不到上传文件会把简历误判为终态 FAILED。
-# 关闭后所有 IT 上下文都不再后台消费，解析链路完全由测试手动 tick 驱动，确定性可复现。
-# 本地 IDE 手动调试如需后台解析，在启动参数覆盖 -Dpeilian.resume.parse.enabled=true。
+# 关闭后所有 IT 上下文都不再后台消费，异步链路完全由测试手动 tick 驱动，确定性可复现。
+# 本地 IDE 手动调试如需后台处理，在启动参数覆盖 -Dpeilian.resume.parse.enabled=true 等。
 #
 # 其余内容与 main 版本保持一致（修改 main 时同步这里）。
 # ============================================================
@@ -59,6 +60,8 @@ peilian:
   resume:
     parse:
       # 见文件头注释：IT 上下文全部关闭后台解析调度，避免跨上下文抢消费
+      enabled: false
+    diag:
       enabled: false
   storage:
     root: ./data/resumes

@@ -1,4 +1,4 @@
-package com.peilian.interview.internal.idempotency;
+package com.peilian.common.idempotency;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.peilian.common.BizException;

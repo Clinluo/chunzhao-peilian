@@ -1,4 +1,4 @@
-package com.peilian.interview.internal.idempotency;
+package com.peilian.common.idempotency;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.peilian.common.BizException;
@@ -13,7 +13,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * 幂等键服务（docs/02 6.3、docs/04 第 1/4 节，W2-04）。
+ * 幂等键服务（docs/02 6.3、docs/04 第 1/4 节，W2-04 引入、W2-05 迁至 common 供多模块复用）。
  *
  * <p>Redis 存储，键 {@code idem:{userId}:{scene}:{key}}，TTL 600 秒（10 分钟内重放返回首次结果）：
  * <ul>
@@ -25,7 +25,7 @@ import java.util.Optional;
  *   <li>{@link #fail}：业务失败删除占位（客户端可重试）。</li>
  * </ul>
  * 同 key 并发只做"快路径重放 + 等待"，真正的防重落在业务侧的进行中拦截与唯一约束上；
- * 跨 key 并发由 SessionCreateLock 收敛。
+ * 跨 key 并发由各业务自己的锁收敛（如面试创建的 SessionCreateLock）。
  */
 @Service
 public class IdempotencyService {

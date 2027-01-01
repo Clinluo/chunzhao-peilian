@@ -12,7 +12,8 @@ import java.util.Objects;
 
 /**
  * 本地 Mock 供应商：无 API Key 也能跑通全链路（docs/02 6.7、ADR-0004）。
- * RESUME_PARSE 场景按规则从简历文本抽取结构化档案 JSON（结果确定、可单测），其余场景返回占位文本。
+ * RESUME_PARSE 场景按规则从简历文本抽取结构化档案 JSON（结果确定、可单测），
+ * RESUME_DIAG 场景按规则生成结构合规的诊断 JSON（W2-05），其余场景返回占位文本。
  */
 public class MockProvider implements ChatProvider {
 
@@ -20,10 +21,12 @@ public class MockProvider implements ChatProvider {
 
     private final AiProperties properties;
     private final MockResumeParser resumeParser;
+    private final MockDiagnosisGenerator diagnosisGenerator;
 
     public MockProvider(AiProperties properties, ObjectMapper objectMapper) {
         this.properties = Objects.requireNonNull(properties, "properties");
         this.resumeParser = new MockResumeParser(Objects.requireNonNull(objectMapper, "objectMapper"));
+        this.diagnosisGenerator = new MockDiagnosisGenerator(objectMapper);
     }
 
     @Override
@@ -42,6 +45,9 @@ public class MockProvider implements ChatProvider {
         if (command.scene() == AiScene.RESUME_PARSE) {
             content = resumeParser.parse(command.userPrompt());
             model = "mock-resume-v1";
+        } else if (command.scene() == AiScene.RESUME_DIAG) {
+            content = diagnosisGenerator.diagnose(command.userPrompt());
+            model = "mock-diag-v1";
         } else {
             content = "Mock 响应（" + command.scene() + "）：" + abbreviate(command.userPrompt(), 80);
             model = "mock-chat";

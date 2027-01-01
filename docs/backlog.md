@@ -30,7 +30,7 @@
 | E2-S1 | 上传简历（校验、去重、存储、软删） | W1-06 | P0 | DONE |
 | E2-S2 | 异步解析为结构化档案（脱敏、重试、死信） | W1-07 | P0 | DONE（Mock 结构化抽取；真实模型在 W3 接入） |
 | E2-S3 | 目标岗位 CRUD | W2-05 | P0 | DONE（W2-01 提前完成：POST/GET/GET{id}/DELETE `/job-targets`，含归属 404 与软删） |
-| E2-S4 | 简历- JD 诊断（匹配分/缺失技能/5 条改写） | W2-05 | P0 | TODO |
+| E2-S4 | 简历- JD 诊断（匹配分/缺失技能/5 条改写） | W2-05 | P0 | DONE（`POST /resumes/{id}/diagnoses`（Idempotency-Key 幂等，202 PENDING）+ `GET /diagnoses/{id}` 轮询；stream:resume-diag Worker 消费，MockDiagnosisGenerator 规则出合规 JSON（技能交集/差集评分 + 恰好 5 条建议）；Schema 不合规修复重试 1 次仍失败置 FAILED 并退配额；校验简历 PARSED 409/越权 404/配额 20029；llm_call_logs 带 trace_id 与 user_id） |
 
 ## E3 题库与检索
 
