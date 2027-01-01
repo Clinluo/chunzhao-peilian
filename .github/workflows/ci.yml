@@ -36,22 +36,9 @@ jobs:
           status=${PIPESTATUS[0]}
           set -e
           if [ "$status" -ne 0 ]; then
-            python3 - <<'PY'
-            import glob, xml.etree.ElementTree as ET
-            lines = []
-            for f in sorted(glob.glob('*/target/surefire-reports/TEST-*.xml')):
-                root = ET.parse(f).getroot()
-                for el in list(root.findall('error')) + list(root.findall('failure')):
-                    lines.append(f'{f}: {(el.get("message") or "")[:350]}')
-                    lines.extend((el.text or '').splitlines()[:8])
-                    break
-                if lines:
-                    break
-            if not lines:
-                lines = [l for l in open('mvn-test.log', errors='replace') if '[ERROR]' in l][:10]
-            for l in lines[:10]:
-                print(f'::error::{l[:400]}')
-          PY
+            grep -aE 'Caused by:|Exception|Communications link failure|Connection refused|Could not find|<<< ERROR!' mvn-test.log | head -10 | while IFS= read -r line; do
+              echo "::error::${line:0:400}"
+            done
           fi
           exit "$status"
 
