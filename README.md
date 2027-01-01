@@ -4,7 +4,7 @@
 
 面向 Java 后端校招的 AI 模拟面试与求职备战平台：上传简历 → 粘贴 JD → 模拟面试（流式追问）→ 可解释的评估报告 → 面经社区与学习计划。
 
-> 当前版本：`v0.2.0`（2027-01-01）—— W1 完成：基础设施、认证鉴权、每日配额、简历上传/解析（异步 Worker + 死信 + Mock 结构化抽取）、Docker 部署与 GitHub Actions CI 已上线；在线地址 http://114.116.207.127/
+> 当前版本：`v0.3.0`（2027-01-01）—— W1+W2 完成：认证鉴权、配额与接口限流、简历上传/解析/JD 诊断、102 题题库与混合检索、面试会话状态机与首题生成、前端登录/注册/简历页，42 个集成测试由 Testcontainers 纳入 `mvn verify` 与 CI；线上仍运行 `v0.2.0`（http://114.116.207.127/），待服务器开机后发布 `v0.3.0`
 > 开发起点：2027-01-01，目标 `v1.0.0`：2027-02-11（春招正式批前）
 
 ## 为什么做这个项目
@@ -52,6 +52,8 @@ chunzhao-peilian/
 | [docs/10-风险登记册.md](docs/10-风险登记册.md) | 风险、概率影响、应对与触发条件 |
 | [docs/backlog.md](docs/backlog.md) | Epic / Story 清单与状态（开发时逐项勾选） |
 | [docs/adr/](docs/adr/README.md) | 架构决策记录（ADR-0001 ~ 0005） |
+| [docs/reports/W1-工作文档.md](docs/reports/W1-工作文档.md) / [W2-工作文档.md](docs/reports/W2-工作文档.md) | 各阶段逐项实施记录、验收数据与踩坑清单 |
+| [docs/reports/weekly-W1.md](docs/reports/weekly-W1.md) / [weekly-W2.md](docs/reports/weekly-W2.md) | 周复盘（完成项、偏差与下周调整） |
 
 ## 环境要求
 
@@ -81,27 +83,30 @@ JAVA_HOME=D:/app/jdk17 java -jar backend/peilian-bootstrap/target/peilian-bootst
 #   curl http://127.0.0.1:8081/actuator/health   → status UP，components 含 db / redis
 #   http://127.0.0.1:8081/swagger-ui.html        → 接口文档（local 开启，prod 默认关闭）
 
-# 5. 前端（页面在 W2 起逐步补齐）
+# 5. 前端（登录/注册/简历上传与列表页已可用）
 cd frontend && npm install && npm run dev
 ```
 
 ## 测试与部署
 
 ```bash
-cd backend && mvn test                       # 232 个单测（9 个 PEILIAN_IT 集成测试默认跳过）
-PEILIAN_IT=true mvn -pl peilian-bootstrap -am test -Dtest=ResumeParseIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false
+cd backend && JAVA_HOME=D:/app/jdk17 mvn verify
+# 459 个单测 + 42 个集成测试；有 Docker 时 Testcontainers 自动启动一次性 MySQL 8 / Redis 7
+# 无 Docker 的本机可直连本地中间件：PEILIAN_IT=true JAVA_HOME=D:/app/jdk17 mvn verify
+# 仅单跑某个 IT：mvn -pl peilian-bootstrap -am test -Dtest=ResumeParseIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false
+cd ../frontend && npm run build             # vue-tsc 类型检查 + vite build
 
 # 生产部署（本机构建镜像并上传服务器，详见 docs/09 第 3 节）
-DEPLOY_HOST=<服务器公网IP> bash deploy/scripts/release.sh v0.2.0
+DEPLOY_HOST=<服务器公网IP> bash deploy/scripts/release.sh v0.3.0
 ```
 
-CI 由 GitHub Actions 执行后端单测与前端构建（`.github/workflows/ci.yml`）。
+CI 由 GitHub Actions 执行后端 `mvn -B -ntp test`（Linux runner 下含 Testcontainers 集成测试）与前端构建（`.github/workflows/ci.yml`）。
 
 ## 版本与分支
 
 - 主干 `main` 始终可构建、可部署；功能在 `feat/<scope>-<desc>` 短分支开发，通过 PR 自查后 squash 合并。
 - 提交信息遵循 Conventional Commits，scope 取值见 [docs/07](docs/07-工程规范与版本管理.md)。
-- 版本号遵循 SemVer，里程碑打 tag：`v0.1.0-alpha.0`（脚手架）→ `v0.1.0`（MVP 上线）→ `v1.0.0`（内测完成）。
+- 版本号遵循 SemVer，里程碑打 tag：`v0.1.0-alpha.0`（脚手架）→ `v0.2.0`（W1 认证与简历解析）→ `v0.3.0`（W2 题库检索与出首题）→ `v1.0.0`（内测完成）。
 
 ## 变更记录
 

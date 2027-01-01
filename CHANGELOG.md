@@ -2,9 +2,10 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与 [SemVer](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased]
+## [0.3.0] - 2027-01-01
 
 ### Added
+- W2-08 测试复盘与 `v0.3.0`：`peilian-bootstrap` 引入 Testcontainers 1.21.0（单例 `mysql:8.0` + `redis:7-alpine`），`TestcontainersSupport` + `@DynamicPropertySource` 覆写 datasource/redis，8 个 IT 类共 42 例不再依赖手工 `PEILIAN_IT` 触发，默认纳入 `mvn verify` 与 GitHub Actions CI；`DockerAvailableCondition` 双模式（Docker 可用→Testcontainers；无 Docker 且 `PEILIAN_IT=true`→本机 MySQL/Redis；否则自动跳过并说明原因）；根 pom 校准 `commons-compress` 1.27.1 修复 Spring Boot 3.5 BOM 覆盖 POI 5.4.1 依赖导致的 DOCX `NoSuchMethod`；全量 459 单测 + 42 IT 全绿；新增 `docs/reports/weekly-W2.md` 与 `docs/reports/W2-工作文档.md`，docs/05、docs/08、backlog、风险登记册同步；附注 tag `v0.3.0` 推送
 - W2-07 前端工程初始化：Element Plus 按需自动导入（unplugin-auto-import + unplugin-vue-components，声明文件纳入版本控制）、`vite.config.ts` dev/preview 双代理、`styles/tokens.css` 手机优先规范（按钮 ≥44px、安全区、长文本断行）；`utils/request.ts` 统一请求封装（Bearer 注入、code 判定、401/20001 refresh 单飞并发共享并自动重放原请求、失败经回调跳登录、401/403/409/429 与配额 20029 分类提示）；`api/{types,auth,user,resume}.ts` 对齐后端 DTO（Long 转字符串）；`stores/auth.ts` token 持久化与用户信息/配额；路由守卫 + `StudentLayout` 底部导航 + `QuotaBar`；登录页、注册页、简历列表/上传页（格式与 5MB 校验、上传进度、2s 解析状态轮询、加载/空/错误三态、删除确认）。`npm run build`（vue-tsc + vite build）通过；本机浏览器实测注册→登录→简历页渲染（配额条、状态标签、底部导航）与 API 上传/列表链路通过
 - W2-06 接口限流：`RateLimitScene` 枚举 + 方法级 `@RateLimit` 注解 + `RateLimitInterceptor`（读注解按「登录用户 + 场景」限流；未登录放行由安全链兜底，`peilian.rate-limit.enabled` 总开关）；`RateLimiter` Redis ZSET 滑动窗口（Lua 原子：窗口外清理 → 达上限拒绝并按窗口最早记录估算 Retry-After、拒绝不计数 → 未达上限写入 + PEXPIRE 惰性过期；键 `rl:{scene}:{uid}`；Redis 异常 fail-open 放行）；三场景挂注解——创建面试/发起诊断 20 次/60s（docs/05 验收口径）、上传简历 10 次/60s，阈值 `peilian.rate-limit.scenes.{code}.{limit,window-seconds}` 可覆盖（limit≤0 不限制）；限流命中 429/10029，data.reason=USER_RATE_LIMIT 带 scene/limit/retryAfterSeconds，GlobalExceptionHandler 据此补 `Retry-After` 响应头。测试：user 单测 63→82（限流器/拦截器/配置 19 个），bootstrap 新增 4 个真实 Redis IT（窗口内拒绝且不计数、滑出 2s 后恢复、用户隔离、并发 8 线程抢 3 额度恰好 3 成功）；全量单测 459 + 42 个 IT 连续两轮通过
 - W2-05 简历诊断：`POST /api/v1/resumes/{resumeId}/diagnoses`（202 PENDING，Idempotency-Key 幂等：同 key 重放返回首次结果并附响应头、不同请求体 409/10009；校验简历 PARSED 归属 409/岗位归属 404/配额 20029）+ `GET /api/v1/diagnoses/{id}` 轮询（SUCCEEDED 含 score 与恰好 5 条改写建议）；异步链路 `DiagnosisQueue`（stream:resume-diag）+ `DiagnosisWorker`（消费 + XCLAIM pending 接管兜底）+ `DiagnosisProcessor`（Mock 输出不可解析时带修复指令重试 1 次，仍不合规置 FAILED 并退当日配额，refund 幂等）；MockProvider 新增 `MockDiagnosisGenerator`（技能词典 JD/简历交集差集评分 + 模板建议，任何输入出合规 JSON）；`IdempotencyService` 自 peilian-interview 迁至 peilian-common 供多模块复用（W2-04 引用同步更新）。测试：resume 单测 126→158（解析器/装配器/生成器/服务/控制器），bootstrap 新增 7 个真实 MySQL+Redis IT；修复 Worker 无 HTTP 上下文时 trace_id 为空串（无 MDC 时生成临时 traceId 并写 MDC）\n- W2-04 会话状态机与首题生成：`SessionStateMachine`（合法迁移表 + 条件更新乐观锁，0 行回查抛 409/40010 带当前状态）；`IdempotencyService`（Redis `idem:{uid}:{scene}:{key}` SETNX EX 600，同 key 重放返回首次结果、同 key 不同请求体 409/10009、并发等待 5s）与 `SessionCreateLock`（用户级 Redis 锁收敛跨 key 并发）；`FirstQuestionGenerator`（HybridRetriever 按难度检索 Top5 → PromptAssembler 装配 → AiGateway Q_GEN 生成，输出不可解析降级用检索 Top1 题干并记 `meta_json.degraded=true`，供应商不可用则整事务回滚）；`POST /api/v1/interviews` 创建会话并同步出首题（校验简历 PARSED 归属/岗位归属/配额 20029/进行中 409/40009 带 existingSessionId；事务内扣配额、回滚自动退还；`llm_call_logs` 记账带 session_id）。测试：interview 单测 73→131（状态机全矩阵/幂等/生成器/服务/控制器），bootstrap 新增 7 个真实 MySQL+Redis IT（含并发 5 次创建仅 1 成功）；修复 IT 交叉污染（测试上下文关闭后台解析调度，避免与 ResumeParse IT 抢消费；AI 记账补 trace_id）
@@ -17,9 +18,8 @@
 - docs：`docs/reports/W1-技术手册.md` 重写为**代码详解版**（29 章 + 六部分 + 附录 A~F，约 9600 行）：每章按「技术定义 → 脱离项目的最小示例 → 项目真实源码逐行/逐块讲解 → 注解与 API 字典 → 常见坑 → 动手练」组织，覆盖 W1 全部注解、配置、SQL、Lua、前端构建与部署脚本；新增第六部分 12 个综合练习、自测题（概念 30 / 读代码 12 / 动手 8 / 面试表达 10）、故障排查速查表与面试检查清单
 
 ### Planned
-- W2：题库检索、面试会话状态机、首题生成、前端页面
-- W3：SSE 流式追问与断线续接、报告生成、AI 网关真实调用
-- W4：评测集与校准、注入防护、语义缓存、监控看板
+- W3：真实 AI 网关与降级预算、SSE 流式追问与断线续接、异步评估报告 → `v0.4.0`
+- W4：评测集与校准、注入防护、语义缓存、监控看板 → `v0.5.0`
 
 ## [0.2.0] - 2027-01-01
 

@@ -28,9 +28,21 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Run unit tests
+      - name: Run unit and integration tests
         working-directory: backend
         run: mvn -B -ntp test
+
+      - name: Assert Testcontainers IT executed
+        working-directory: backend/peilian-bootstrap/target/surefire-reports
+        run: |
+          python3 - <<'EOF'
+          import glob, xml.etree.ElementTree as ET
+          files = sorted(glob.glob('TEST-*IntegrationTest.xml'))
+          total = sum(int(ET.parse(f).getroot().get('tests', 0)) for f in files)
+          skipped = sum(int(ET.parse(f).getroot().get('skipped', 0)) for f in files)
+          print(f'Integration tests: {total}, skipped: {skipped}, classes: {len(files)}')
+          assert len(files) == 8 and total == 42 and skipped == 0, 'Testcontainers IT did not run in CI'
+          EOF
 
   frontend:
     name: Frontend · Type check & build (Node 22)

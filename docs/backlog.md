@@ -1,7 +1,7 @@
 # Backlog（Epic / Story）
 
 > 状态：`TODO` 未开始 · `DOING` 进行中 · `DONE` 完成 · `CUT` 本期不做（顺延 Post-v1）。每周五更新。
-> 「对应 WBS」见 [05-开发计划与排期.md](05-开发计划与排期.md)。当前版本：`v0.2.0`（2027-01-01，W1 完成）。
+> 「对应 WBS」见 [05-开发计划与排期.md](05-开发计划与排期.md)。当前版本：`v0.3.0`（2027-01-01，W2 完成；线上仍运行 `v0.2.0`，待服务器开机后发布）。
 
 ## E0 工程基础与规范
 
@@ -20,8 +20,8 @@
 |---|---|---|---|---|
 | E1-S1 | 注册 / 登录 / 刷新 / 登出 | W1-04 | P0 | DONE |
 | E1-S2 | 每日配额扣减、退回与展示（含并发正确） | W1-05 | P0 | DONE |
-| E1-S3 | 接口限流（滑动窗口）与错误体 | W2-06 | P0 | TODO |
-| E1-S4 | 编辑昵称 | W2-07 | P2 | TODO |
+| E1-S3 | 接口限流（滑动窗口）与错误体 | W2-06 | P0 | DONE（Redis ZSET 滑动窗口 Lua + `@RateLimit` 三场景；429/10029 `data.reason=USER_RATE_LIMIT` + `Retry-After`，阈值可配，Redis 异常 fail-open；4 个真实 Redis IT） |
+| E1-S4 | 编辑昵称 | W2-07 | P2 | DONE（`PATCH /api/v1/users/me` 已于 W1-05 实现；前端个人中心页属 W3+ 范围） |
 
 ## E2 简历与岗位（"输入我的材料"）
 
@@ -123,3 +123,5 @@
 - 待定（W2 前）：主备 LLM 供应商选型与 API Key（计划 DeepSeek + 通义，W3-01 前确定即可）。
 - 2027-01-01（W2-01）：v0.2.0 线上库已应用 V4/V6，W2-01 按规划补 V3/V8 的编号小于 6，Flyway 开启 `out-of-order=true`（local/prod），已应用脚本校验不变。
 - 2027-01-01（W2-01）：题库初始 102 题（11 个分类；EASY 25 / NORMAL 68 / HARD 9）以 JSONL 为唯一数据源，`scripts/gen_seed_questions_sql.py` 生成 V8；管理端也支持同格式导入。**华为云服务器保持关机，W2 开发与测试均在本机完成，暂不需要开机。**
+- 2027-01-01（W2-08）：W2 全部完成并打附注 tag `v0.3.0`（459 单测 + 42 IT 全绿、CI 双流水线绿）；周复盘见 `docs/reports/weekly-W2.md`，逐项记录见 `docs/reports/W2-工作文档.md`。Testcontainers 纳入 `mvn verify`/CI，双模式兼容本机 `PEILIAN_IT=true`。
+- 2027-01-01（W2-08）：`v0.3.0` 尚未上线，服务器开机后执行 `DEPLOY_HOST=114.116.207.127 SKIP_BUILD=1 bash deploy/scripts/release.sh v0.3.0` 发布（若本机未构建过该 tag 镜像则去掉 `SKIP_BUILD=1`）。
