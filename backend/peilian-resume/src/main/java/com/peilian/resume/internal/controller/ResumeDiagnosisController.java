@@ -8,6 +8,8 @@ import com.peilian.resume.internal.dto.DiagnosisCreateResponse;
 import com.peilian.resume.internal.dto.DiagnosisDetailResponse;
 import com.peilian.resume.internal.service.ResumeDiagnosisService;
 import com.peilian.user.api.CurrentUser;
+import com.peilian.user.api.RateLimit;
+import com.peilian.user.api.RateLimitScene;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
@@ -42,6 +44,7 @@ public class ResumeDiagnosisController {
     }
 
     @PostMapping("/resumes/{resumeId}/diagnoses")
+    @RateLimit(RateLimitScene.DIAGNOSIS_CREATE)
     public ResponseEntity<ApiResponse<DiagnosisCreateResponse>> create(
             @AuthenticationPrincipal CurrentUser currentUser,
             @PathVariable("resumeId") @NotNull Long resumeId,

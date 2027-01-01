@@ -50,6 +50,9 @@ peilian:
   quota:
     interview-per-day: ${PEILIAN_QUOTA_INTERVIEW_PER_DAY:3}
     resume-diag-per-day: ${PEILIAN_QUOTA_RESUME_DIAG_PER_DAY:5}
+  # 接口限流（W2-06）：Redis 滑动窗口；scenes.* 未配置的场景用枚举默认值
+  rate-limit:
+    enabled: true
   security:
     jwt:
       secret: ${JWT_SECRET}

@@ -8,6 +8,8 @@ import com.peilian.interview.internal.dto.InterviewCreateRequest;
 import com.peilian.interview.internal.dto.SessionCreatedResponse;
 import com.peilian.interview.internal.service.InterviewSessionService;
 import com.peilian.user.api.CurrentUser;
+import com.peilian.user.api.RateLimit;
+import com.peilian.user.api.RateLimitScene;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,6 +40,7 @@ public class InterviewSessionController {
     }
 
     @PostMapping
+    @RateLimit(RateLimitScene.INTERVIEW_CREATE)
     public ResponseEntity<ApiResponse<SessionCreatedResponse>> create(
             @AuthenticationPrincipal CurrentUser currentUser,
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,

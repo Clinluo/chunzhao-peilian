@@ -10,6 +10,8 @@ import com.peilian.resume.internal.dto.ResumeUploadResponse;
 import com.peilian.resume.internal.dto.ResumeUploadResult;
 import com.peilian.resume.internal.service.ResumeService;
 import com.peilian.user.api.CurrentUser;
+import com.peilian.user.api.RateLimit;
+import com.peilian.user.api.RateLimitScene;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -41,6 +43,7 @@ public class ResumeController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @RateLimit(RateLimitScene.RESUME_UPLOAD)
     public ResponseEntity<ApiResponse<ResumeUploadResponse>> upload(
             @AuthenticationPrincipal CurrentUser currentUser,
             @RequestPart("file") MultipartFile file) {

@@ -43,6 +43,9 @@ public class GlobalExceptionHandler {
 
     // ---------- 业务异常 ----------
 
+    /** 限流拒绝响应体 data 中携带重试等待秒数的键（与 RateLimitInterceptor 约定）。 */
+    public static final String DATA_RETRY_AFTER_SECONDS = "retryAfterSeconds";
+
     @ExceptionHandler(BizException.class)
     public ResponseEntity<ApiResponse<Object>> handleBiz(BizException ex) {
         ErrorCode code = ex.errorCode();
@@ -51,7 +54,19 @@ public class GlobalExceptionHandler {
         } else {
             log.debug("业务异常 code={} traceId={} msg={}", code.code(), TraceIdHolder.currentOrEmpty(), ex.getMessage());
         }
-        return build(code, ex.getMessage(), ex.data());
+        return build(code, ex.getMessage(), ex.data(), retryAfterSecondsOf(code, ex.data()));
+    }
+
+    /** 限流命中（10029）且 data 携带 retryAfterSeconds 时输出 Retry-After 响应头（docs/04 第 4 节）。 */
+    private static Long retryAfterSecondsOf(ErrorCode code, Object data) {
+        if (code != ErrorCode.RATE_LIMITED || !(data instanceof Map<?, ?> map)) {
+            return null;
+        }
+        Object seconds = map.get(DATA_RETRY_AFTER_SECONDS);
+        if (seconds instanceof Number number && number.longValue() > 0) {
+            return number.longValue();
+        }
+        return null;
     }
 
     // ---------- 参数校验 ----------
@@ -186,8 +201,17 @@ public class GlobalExceptionHandler {
         return idx >= 0 && idx < path.length() - 1 ? path.substring(idx + 1) : path;
     }
 
-    private static ResponseEntity<ApiResponse<Object>> build(ErrorCode code, String message, Object data) {
+    private ResponseEntity<ApiResponse<Object>> build(ErrorCode code, String message, Object data) {
         String msg = (message == null || message.isBlank()) ? code.defaultMessage() : message;
         return ResponseEntity.status(code.httpStatus()).body(ApiResponse.fail(code, msg, data));
+    }
+
+    private static ResponseEntity<ApiResponse<Object>> build(ErrorCode code, String message, Object data, Long retryAfterSeconds) {
+        String msg = (message == null || message.isBlank()) ? code.defaultMessage() : message;
+        ResponseEntity.BodyBuilder builder = ResponseEntity.status(code.httpStatus());
+        if (retryAfterSeconds != null) {
+            builder.header("Retry-After", Long.toString(retryAfterSeconds));
+        }
+        return builder.body(ApiResponse.fail(code, msg, data));
     }
 }
