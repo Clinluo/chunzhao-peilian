@@ -32,6 +32,24 @@ jobs:
         working-directory: backend
         run: mvn -B -ntp test
 
+      - name: Report test failures
+        if: failure()
+        working-directory: backend
+        run: |
+          python3 - <<'EOF'
+          import glob, xml.etree.ElementTree as ET
+          n = 0
+          for f in sorted(glob.glob('*/target/surefire-reports/TEST-*.xml')):
+              r = ET.parse(f).getroot()
+              for el in list(r.findall('error')) + list(r.findall('failure')):
+                  print(f'::error::{f}: {(el.get("message") or "")[:200]}')
+                  for line in (el.text or '').splitlines()[:10]:
+                      print(f'::notice::STACK={line[:250]}')
+                  n += 1
+                  if n >= 3:
+                      raise SystemExit(0)
+          EOF
+
       - name: Diagnose Docker
         run: |
           echo "::notice::DOCKER=$(docker info --format '{{.ServerVersion}}' 2>&1)"
