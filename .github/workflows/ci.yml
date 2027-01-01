@@ -30,17 +30,7 @@ jobs:
 
       - name: Run unit and integration tests
         working-directory: backend
-        run: |
-          set +e
-          mvn -B -ntp test 2>&1 | tee mvn-test.log
-          status=${PIPESTATUS[0]}
-          set -e
-          if [ "$status" -ne 0 ]; then
-            grep -a -A 80 '<<< ERROR!' mvn-test.log | grep -a -m 4 'Caused by:' | while IFS= read -r line; do
-              echo "::error::${line:0:400}"
-            done
-          fi
-          exit "$status"
+        run: mvn -B -ntp test
 
       - name: Assert Testcontainers IT executed
         working-directory: backend/peilian-bootstrap/target/surefire-reports
