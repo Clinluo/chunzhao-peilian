@@ -43,11 +43,27 @@ jobs:
           python3 - <<'EOF'
           import glob, xml.etree.ElementTree as ET
           files = sorted(glob.glob('TEST-*IntegrationTest.xml'))
-          total = sum(int(ET.parse(f).getroot().get('tests', 0)) for f in files)
-          skipped = sum(int(ET.parse(f).getroot().get('skipped', 0)) for f in files)
+          roots = [ET.parse(f).getroot() for f in files]
+          total = sum(int(r.get('tests', 0)) for r in roots)
+          skipped = sum(int(r.get('skipped', 0)) for r in roots)
           print(f'Integration tests: {total}, skipped: {skipped}, classes: {len(files)}')
           if not (len(files) == 8 and total == 42 and skipped == 0):
               print(f'::error::Testcontainers IT not executed: classes={len(files)} tests={total} skipped={skipped}')
+              for r in roots:
+                  for sk in r.findall('skipped'):
+                      if sk.get('message'):
+                          print(f'::notice::SKIP_REASON={sk.get("message")[:300]}')
+                          break
+                  for tag in ('system-out', 'system-err'):
+                      el = r.find(tag)
+                      if el is not None and el.text:
+                          lines = [l for l in el.text.splitlines() if 'DockerClient' in l or 'Testcontainers' in l]
+                          for l in lines[:6]:
+                              print(f'::notice::DOCKER_LOG={l[:300]}')
+                          if lines:
+                              break
+                  if r.find('system-out') is not None and r.find('system-out').text and 'Could not find a valid Docker' in r.find('system-out').text:
+                      break
               raise SystemExit(1)
           EOF
 
