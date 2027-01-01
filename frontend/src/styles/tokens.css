@@ -44,3 +44,44 @@ input,
 textarea {
   font: inherit;
 }
+
+/* docs/06 第 8 节：移动端按钮 ≥ 44px，且长文本允许断行不撑破布局 */
+.el-button,
+.pl-tap {
+  min-height: 44px;
+}
+
+.el-button--small {
+  min-height: 36px;
+}
+
+.pl-card {
+  padding: 16px;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius-lg);
+  background: var(--pl-surface);
+}
+
+.pl-page {
+  width: min(640px, 100%);
+  margin: 0 auto;
+  padding: 16px 16px calc(76px + env(safe-area-inset-bottom));
+}
+
+.pl-muted {
+  color: var(--pl-text-secondary);
+  font-size: 13px;
+}
+
+.pl-break {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* 统一表单控件宽度，避免手机端溢出 */
+.el-form-item,
+.el-input,
+.el-select,
+.el-upload {
+  max-width: 100%;
+}
